@@ -28,8 +28,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 Bahnschrift,"DIN Alternate","Segoe 
 h1,h2,h3,p,ul,ol{margin:0}
 h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:.02em;width:fit-content;max-width:100%;justify-self:start;background:var(--fade);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff6a72}
 h1{font-size:34px;line-height:1.1;white-space:nowrap}
-.logo{display:block;flex:none;width:42px;height:41px;margin:0 -4px 0 4px;transform:rotate(-14deg);filter:brightness(1.55) saturate(1.15) drop-shadow(0 0 1px #ff8a96) drop-shadow(0 0 9px rgba(255,43,70,.75));transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
-.logo:hover{transform:rotate(346deg)}
+.logo{display:block;flex:none;width:42px;height:41px;margin:0 -4px 0 4px;transform:rotate(-14deg);filter:brightness(1.55) saturate(1.15) drop-shadow(0 0 1px #ff8a96) drop-shadow(0 0 9px rgba(255,43,70,.75));transition:transform .8s cubic-bezier(.3,1.35,.5,1);cursor:pointer;-webkit-user-select:none;user-select:none}
 h2{font-size:42px;line-height:1.02;text-wrap:balance}
 h3{font-size:25px;line-height:1.1}
 button,input,select{font:inherit;color:inherit}
@@ -458,6 +457,8 @@ function route(){const v=location.hash.slice(1);view=['build','check','fix','par
 function step(d){const i=curI()+d;if(i>=0&&i<items().length){setCur(i);render()}}
 function markDone(){const a=items(),i=curI();S.done[a[i].id]=1;if(i<a.length-1)setCur(i+1);render()}
 const showPin=t=>{toPin=true;S.ref=T[t].ref;S.pin=T[t].pin;view==='check'?render():go('check')};
+/* the dice in the title spins once per click */
+{let turn=-14;const g=document.querySelector('.logo');g.onclick=()=>{turn+=360;g.style.transform=`rotate(${turn}deg)`}}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin],[data-chip]');if(!b)return;const d=b.dataset;
  if(d.hit){el('q').value='';el('hits').innerHTML='';const[k,v]=d.hit.split('|');if(k==='pin')showPin(v);else if(k==='item'){S.cur=+v;S.st=ITEMS[v].st;go('build')}else if(k==='chip'){S.ref=v;S.pin=0;view==='check'?render(false):go('check')}else showPin(DRV[v]||Object.keys(T).find(t=>T[t].net===v&&C[T[t].ref]))}
  else if(d.pin)showPin(d.pin);
