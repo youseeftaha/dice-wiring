@@ -294,6 +294,8 @@ const items=()=>ITEMS,curI=()=>S.cur,setCur=i=>{S.cur=i;S.st=ITEMS[i].st};
 
 /* ============ 7. DRAWING ============ */
 const mono='font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif"';
+/* Board names sit outside #scene, so the close-ups never show half a name. */
+const boardNames=()=>[1,2,3,4].map(b=>`<g transform="translate(0 ${by(b)})"><text x="2" y="-6" font-size="14" font-weight="700" fill="#fff">Board ${b}: ${BN[b]}</text></g>`).join('');
 function boardsSvg(){let o='';
  for(let b=1;b<=4;b++){const y=by(b);
   o+=`<g transform="translate(0 ${y})"><rect x="4" y="4" width="792" height="232" rx="7" fill="#0003"/><rect x="0" y="0" width="792" height="232" rx="7" fill="#f6f5f0"/><rect x="10" y="110" width="772" height="12" fill="#dcdad2"/>`;
@@ -301,7 +303,7 @@ function boardsSvg(){let o='';
   o+=`<rect x="28" y="44" width="756" height="60" fill="url(#hp2)"/><rect x="28" y="128" width="756" height="60" fill="url(#hp3)"/>`;
   for(let c=1;c<=63;c++)if(c===1||c%5===0)o+=`<text x="${X(c)}" y="42" font-size="7.5" text-anchor="middle" fill="#6b6a64">${c}</text><text x="${X(c)}" y="197" font-size="7.5" text-anchor="middle" fill="#6b6a64">${c}</text>`;
   for(const r in RY)o+=`<text x="15" y="${RY[r]+3}" font-size="9" fill="#6b6a64">${r}</text>`;
-  o+=`<text x="2" y="-6" font-size="14" font-weight="700" fill="#fff">Board ${b}: ${BN[b]}</text></g>`}
+  o+=`</g>`}
  for(const b of [1,2])o+=`<rect x="${X(32)-11}" y="${by(b)+60}" width="${14*12+22}" height="112" rx="14" fill="none" stroke="#b9b6aa" stroke-width="2"/>`;
  for(const k in COLS){const q=COLS[k];o+=`<rect data-col="${k}" x="${X(q.c)-5.5}" y="${by(q.b)+44}" width="11" height="60" rx="4" fill="${WC[color(q.net)]}" fill-opacity=".28" stroke="${WC[color(q.net)]}" stroke-width="1"/>`}
  for(const k in BTN){const b=BTN[k],x=X(b.c),y=by(1);o+=`<g><rect x="${x-9}" y="${y+98}" width="42" height="36" rx="3" fill="#30353b"/><circle cx="${x+12}" cy="${y+116}" r="10.5" fill="#d8261c"/><text x="${x+12}" y="${y+119}" font-size="6.6" font-weight="700" text-anchor="middle" fill="#fff">${k}</text></g>`}
@@ -343,7 +345,7 @@ function renderMat(){const m=el('mat');
   for(const h of CHIPS)for(let i=1;i<=h.t.n;i++){const t=T[h.ref+'-'+i],v=L[t.net],q=pos(t),f=v===1?'#e0251b':v===0?'#1b62b5':v==='P'||v==='A'?'#e0a800':'#9a9a94';marks+=`<circle data-pin="${h.ref}-${i}" cx="${q.x}" cy="${q.y}" r="5" fill="${f}" stroke="#fff" stroke-width="1"><title>${h.ref} pin ${i}, ${t.net||'not used'}</title></circle>`}
   if(view==='check'){const b=boxOf(S.ref);marks+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3"/>`;if(S.pin){const q=pos(T[S.ref+'-'+S.pin]);marks+=`<circle cx="${q.x}" cy="${q.y}" r="8" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}}
   bar=`<b>Pins for a roll of ${S.d1} and ${S.d2}</b><span><span style="color:#ffb3ad">●</span> red HIGH&ensp;<span style="color:#9fd0ff">●</span> blue LOW&ensp;tap a pin</span>`}
- m.innerHTML=`<div class="bar">${bar}</div><div class="scroller"><svg class="all" viewBox="${viewAll}" ${mono} role="img" aria-label="Drawing of the four breadboards with chips and wires">${DEFS}<g id="scene">${boardsSvg()}${w}${marks}<g class="hot">${hot}</g></g></svg></div>`;
+ m.innerHTML=`<div class="bar">${bar}</div><div class="scroller"><svg class="all" viewBox="${viewAll}" ${mono} role="img" aria-label="Drawing of the four breadboards with chips and wires">${DEFS}<g id="scene">${boardsSvg()}${w}${marks}<g class="hot">${hot}</g></g>${boardNames()}</svg></div>`;
   const E=L||levels(S.d1,S.d2);for(const d in DISP){const g=el('dg-'+d);g.innerHTML=seg7(view==='build'?'':litOf(E,d))}
  if(view!=='build')for(const c of m.querySelectorAll('[data-led]')){const k=c.dataset.led;c.setAttribute('opacity',isLit(k,E)?1:.22)}}
 
