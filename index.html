@@ -7,81 +7,80 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dice wiring">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10151b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0a0f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Dice game wiring</title>
 <style>
-:root{color-scheme:light dark;
---mat:light-dark(#1d5c97,#123a60);--mat2:light-dark(#2b6ca9,#1a4a77);--bg:light-dark(#fff,#10151b);--ink:light-dark(#10151b,#edf1f5);
---mute:light-dark(#54606c,#a3b0bd);--line:light-dark(#d5dbe1,#2c3640);--soft:light-dark(#eef2f6,#1a222b);--red:light-dark(#cf1f17,#ff6a5e);--btn:#cf1f17;
---hi:light-dark(#c01810,#ff7a6e);--lo:light-dark(#175a9c,#7db9f5);--ok:light-dark(#1a7a3c,#5fce86)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--mat:#17090f;--mat2:#ff8a96;--bg:#121016;--ink:#fff;--mute:#d6cad0;--line:rgba(255,255,255,.17);--soft:rgba(11,10,15,.62);--red:#ff4655;--btn:#dd1f3a;
+--go:linear-gradient(100deg,#dd1f3a,#f04a42);--hi:#ff9d94;--lo:#93c5fb;--ok:#5fce86}
+html{background:#0b0a0f}
+/* black on the left, crimson light from the top right, faint scanlines */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px),linear-gradient(118deg,transparent 50%,rgba(224,38,84,.26) 57%,transparent 63%),linear-gradient(118deg,transparent 68%,rgba(224,38,84,.22) 76%,transparent 85%),radial-gradient(95% 62% at 104% 16%,#86133a 0%,#520d27 38%,rgba(82,13,39,0) 100%),radial-gradient(70% 34% at 100% 74%,rgba(110,16,46,.6) 0%,rgba(110,16,46,0) 100%),#0b0a0f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol{margin:0}
 h1{font-size:22px;line-height:1.1;font-weight:700;white-space:nowrap}
 h2{font-size:30px;line-height:1.1;font-weight:700;text-wrap:balance}
 h3{font-size:18px;line-height:1.25;font-weight:700}
 button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
-button:hover{background:var(--soft)}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(11,10,15,.7);cursor:pointer}
+button:hover{background:#2b2630}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--mat2);outline-offset:2px}
-button.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}button.go:hover{filter:brightness(1.1)}
-button.link{border:0;padding:0 2px;min-height:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+button.go{background:var(--go);border-color:transparent;color:#fff;font-weight:700;font-size:19px;box-shadow:0 6px 24px rgba(240,50,70,.45)}#skip{background:#fff;border-color:#fff;color:#15131a;font-weight:700}button.go:hover{filter:brightness(1.1)}
+button.link{text-align:left;border:0;padding:0 2px;min-height:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .mute{color:var(--mute)}.sm{font-size:14px}
-header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:9}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);background:#0e0c12;position:sticky;top:0;z-index:9}
 nav{display:flex;gap:2px;overflow-x:auto}
-nav a{flex:none;padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:6px}
-nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav a{flex:none;padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:12px}
+nav a:hover{background:#221e27}nav a[aria-current]{background:#34313a;font-weight:700;box-shadow:inset 0 -3px 0 var(--red)}
 .find{position:relative;flex:1 1 220px;max-width:380px;margin-left:auto}
-.find input{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--soft)}
-#hits{position:absolute;inset:48px 0 auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0004;overflow:hidden}
+.find input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:rgba(11,10,15,.72)}.find input::placeholder{color:#c9bec6;opacity:1}
+#hits{position:absolute;inset:50px 0 auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004;overflow:hidden}
 #hits:empty{display:none}#hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)}
 main{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start}
-#mat{background:var(--mat);color:#fff;position:sticky;top:61px;height:calc(100vh - 61px);min-height:480px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#mat{background:rgba(11,8,12,.6);border-right:1px solid var(--line);color:#fff;position:sticky;top:61px;height:calc(100vh - 61px);min-height:480px;padding:12px;display:flex;flex-direction:column;gap:8px}
 #mat .bar{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;justify-content:space-between}
 .scroller{display:contents}
 #mat svg.all{flex:1;width:100%;min-height:0;touch-action:manipulation}
 #panel{padding:20px clamp(16px,2.4vw,36px) 60px;display:grid;gap:22px;align-content:start;max-width:900px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:14px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.sp{justify-content:space-between}
 .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .stages button{position:relative;padding:6px 9px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;min-height:50px}
-.stages button i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
+.stages button i{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .stages button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .card{display:grid;gap:14px}
 .ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ends.one{grid-template-columns:1fr}
-figure{margin:0;background:var(--mat);color:#fff;border-radius:8px;overflow:hidden;display:grid}
+figure{margin:0;background:#17141b;border:1px solid var(--line);color:#fff;border-radius:16px;overflow:hidden;display:grid}
 figure svg{display:block;width:100%;height:auto;aspect-ratio:17/12}.ends.one figure svg{aspect-ratio:17/7}
 figcaption{padding:8px 12px 10px;font-size:15px;line-height:1.3}figcaption b{font-size:22px;display:block}
-.sw{display:inline-block;width:34px;height:10px;border-radius:5px;border:1px solid #0005;vertical-align:1px}
+.sw{display:inline-block;width:34px;height:10px;border-radius:5px;border:1px solid #ffffffb0;vertical-align:1px}
 .list{list-style:none;padding:0;border-top:1px solid var(--line)}
 .list li{display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--line);align-items:center}
-.list li.cur{background:var(--soft);box-shadow:inset 0 0 0 2px var(--red)}
+.list li.cur{background:rgba(60,12,28,.85);box-shadow:inset 0 0 0 2px var(--red);border-radius:12px}
 .list label{display:grid;place-items:center;height:48px;cursor:pointer}
-.list input{width:22px;height:22px;accent-color:var(--ok);margin:0}
+.list input{width:22px;height:22px;accent-color:var(--red);margin:0}
 .list li>button{border:0;background:none;border-radius:0;text-align:left;padding:6px 8px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 12px;line-height:1.3}
 .list li.did>button{color:var(--mute)}.list li>button span:last-child{font-size:14px;color:var(--mute)}
-.test{background:var(--mat);color:#fff;padding:16px 18px;border-radius:8px}.test p{max-width:70ch}
-.note{background:var(--soft);padding:14px 16px;border-radius:8px}.note p+p{margin-top:8px}
+.test{background:rgba(60,12,28,.85);border:1px solid rgba(255,70,85,.45);color:#fff;padding:16px 18px;border-radius:16px}.test p{max-width:70ch}
+.note{background:var(--soft);border:1px solid var(--line);padding:14px 16px;border-radius:16px}.note p+p{margin-top:8px}
 .scroll{overflow-x:auto}
 .pin{min-width:430px;display:block;width:100%}
 .pin [data-pin],svg [data-pin]{cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
-.dice{display:flex;gap:6px;flex-wrap:wrap}.dice button{width:48px;height:48px;padding:4px}.dice button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.dice{display:flex;gap:6px;flex-wrap:wrap}.dice button{width:48px;height:48px;padding:4px}.dice button[aria-pressed=true]{background:#d81f39;border-color:#ff6b78;color:#fff}
 .dice svg{width:100%;height:100%;display:block}
-.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;background:#0c0f12;color:#fff;border-radius:8px;padding:14px;align-items:center;text-align:center;font-size:14px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;background:rgba(9,8,12,.86);border:1px solid var(--line);color:#fff;border-radius:18px;padding:14px;align-items:center;text-align:center;font-size:14px}
 .out svg{height:82px;max-width:100%;display:block;margin:auto}.lamps{display:contents}@media(min-width:601px) and (max-width:1000px),(min-width:1200px){.out{grid-template-columns:repeat(6,minmax(0,1fr))}}.lamp{width:30px;height:30px;border-radius:50%;margin:8px auto 6px;background:#2c3238}
 .H{color:var(--hi);font-weight:700}.L{color:var(--lo);font-weight:700}
-select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;max-width:100%}
+select{height:44px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 10px;max-width:100%}
 details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:9px 0;font-weight:700}details ul,details ol{padding:0 0 10px 22px}details li{margin:4px 0}
 .trail{display:flex;flex-wrap:wrap;gap:6px}
 .meas{display:grid;gap:0;border-top:1px solid var(--line)}.meas>div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
@@ -93,22 +92,21 @@ kbd{border:1px solid currentColor;border-radius:4px;padding:0 5px;font:inherit;f
 figcaption b{font-size:18px}figcaption{padding:6px 9px 9px;font-size:13px}figure svg{aspect-ratio:1}
 .list li>button{grid-template-columns:minmax(0,1fr)}.out{padding-left:8px;padding-right:8px}.scroller{display:block;overflow-x:auto}.scroller svg.all{min-width:700px}table{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.hot circle.ring{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
-@media print{#mat,nav,.find{display:none}main{display:block}}
-@supports not (color:light-dark(#fff,#000)){:root{--mat:#1d5c97;--mat2:#2b6ca9;--bg:#fff;--ink:#10151b;--mute:#54606c;--line:#d5dbe1;--soft:#eef2f6;--red:#cf1f17;--btn:#cf1f17;--hi:#c01810;--lo:#175a9c;--ok:#1a7a3c}@media(prefers-color-scheme:dark){:root{--mat:#123a60;--mat2:#1a4a77;--bg:#10151b;--ink:#edf1f5;--mute:#a3b0bd;--line:#2c3640;--soft:#1a222b;--red:#ff6a5e;--btn:#cf1f17;--hi:#ff7a6e;--lo:#7db9f5;--ok:#5fce86}}}
+@media print{:root{--ink:#000;--mute:#333;--hi:#a00;--lo:#036}body::before{display:none}html{background:#fff}#mat,nav,.find{display:none}main{display:block}}
 html{-webkit-text-size-adjust:100%}
 button,a,label,summary,[data-pin],[data-chip]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,nav,.stages{-webkit-user-select:none;user-select:none}
-#install{background:var(--mat);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px}
+#install{background:#3a0a1a;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px}
 #install[hidden]{display:none}#install button{background:none;border-color:#fff8;color:#fff;flex:none}
 @media(hover:none){.keys{display:none}}
 @media(max-width:1000px){
-header{padding-top:calc(8px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:none;border:0;padding-top:calc(8px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 header h1{display:none}.find{max-width:none;flex:1 1 100%}
-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;background:#121016;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 nav a{text-align:center;padding:11px 2px;font-size:14px;white-space:nowrap}
 body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 #panel{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:14px}
-.acts{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom));z-index:8;background:var(--bg);padding:8px 0;flex-wrap:nowrap}
+.acts{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom));z-index:8;background:rgba(11,10,15,.88);padding:8px;margin:0 -8px;border-radius:22px;flex-wrap:nowrap}
 .acts button{min-height:50px;flex:1 1 auto;padding:8px 10px}.acts .go{flex:2 1 auto}}
 @media(max-width:1000px) and (max-height:500px){.acts{position:static}nav a{padding:6px 2px}body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}}
 </style>
@@ -352,7 +350,7 @@ function dip(r,{sel=0,L=null,flat=0}={}){const h=C[r],n=h.t.n,m=n/2,P=62,W=m*P+1
   const lab=net||'empty',ly=b?y+39:y-30,c=WC[color(net||'')];
   o+=`<g data-pin="${r}-${i}" ${flat?'':'tabindex="0" role="button"'} aria-label="${r} pin ${i}, ${h.t.f[i]}, ${lab}"><rect x="${x-P/2+1}" y="${b?y-26:ly-18}" width="${P-2}" height="${b?76:88}" fill="transparent"/><rect x="${x-8}" y="${b?y:y-18}" width="16" height="18" fill="${f}"/>
   <text x="${x}" y="${b?y+14:y-5}" font-size="12" font-weight="700" text-anchor="middle" fill="${on?'#fff':'#10151b'}">${i}</text><text x="${x}" y="${b?y-6:y+14}" font-size="${h.t.f[i].length>5?10:12}" text-anchor="middle" fill="#cfd5da">${h.t.f[i]}</text>
-  ${net?`<rect x="${x-26}" y="${ly-13}" width="52" height="4" rx="2" fill="${c}" ${b?'':`transform="translate(0 17)"`}/>`:''}<text x="${x}" y="${b?ly+6:ly}" font-size="${lab.length>6?11.5:13.5}" font-weight="${net?700:400}" text-anchor="middle" fill="${net?ink:'#808a94'}" ${lab.length>7?'textLength="58" lengthAdjust="spacingAndGlyphs"':''}>${lab}</text>
+  ${net?`<rect x="${x-26}" y="${ly-13}" width="52" height="4" rx="2" fill="${c}" stroke="#fff" stroke-opacity=".65" stroke-width=".8" ${b?'':`transform="translate(0 17)"`}/>`:''}<text x="${x}" y="${b?ly+6:ly}" font-size="${lab.length>6?11.5:13.5}" font-weight="${net?700:400}" text-anchor="middle" fill="${net?ink:'#808a94'}" ${lab.length>7?'textLength="58" lengthAdjust="spacingAndGlyphs"':''}>${lab}</text>
   ${L&&net?`<text x="${x}" y="${b?ly+23:ly-17}" font-size="13" font-weight="700" text-anchor="middle" fill="${v===1?'var(--hi)':v===0?'var(--lo)':'var(--mute)'}">${v===1?'HIGH':v===0?'LOW':v==='P'?'pulses':'analog'}</text>`:''}</g>`}
  const y0=flat?64:82,y1=flat?126:142;
  return`<svg class="pin" style="${flat?'':`max-width:${W*1.35}px;min-width:${n===8?250:n*27}px`}" viewBox="0 0 ${W} ${H}" ${mono} role="group" aria-label="${r} pinout"><rect x="4" y="${y0}" width="${W-8}" height="${y1-y0}" rx="5" fill="#1b1e22"/><path d="M4 ${(y0+y1)/2-9}a9 9 0 0 1 0 18z" fill="#79818a"/><text x="${W/2}" y="${(y0+y1)/2+5}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">${r}  ${h.type}</text>${o}</svg>`}
@@ -390,7 +388,7 @@ function checkView(){const L=levels(S.d1,S.d2),h=C[S.ref];let d='';
  if(S.pin){const t=S.ref+'-'+S.pin,n=T[t].net,v=L[n],mates=Object.keys(T).filter(k=>k!==t&&T[k].net===n);
   d=`<div class="card" id="pinfo"><h2>${S.ref} pin ${S.pin}: ${n?esc(n):'leave empty'}</h2>${n?`<p>${esc(INFO[n]||'')}. Expect ${lv(v)}${n===V?', 5V':n===G?', 0V':', '+volts(n,v)}. ${isOut(t)?'This pin is the output that drives the signal.':DRV[n]?`The signal comes from <button class="link" data-pin="${DRV[n]}">${T[DRV[n]].name}</button>.`:''}</p>`:'<p>Nothing connects here.</p>'}
   ${n&&n!==V&&n!==G?`<h3>Same signal, must all be joined</h3><div class="row">${mates.filter(m=>!T[m].ref.startsWith('pre')).map(m=>C[T[m].ref]?`<button data-pin="${m}">${T[m].name}</button>`:`<span>${esc(T[m].name)}</span>`).join('')||'<span>No other chip pin.</span>'}</div>${netLinks(n)?`<h3>Wires and parts on it</h3><ul>${netLinks(n)}</ul>`:''}`:n?`<p>One wire: ${ITEMS.filter(o=>o.zt===t).map(o=>`<button class="link" data-jump="${o.i}">${esc(title(o))}</button> <span class="mute">${esc(holes(o))}</span>`).join('')}</p>`:''}</div>`}
- return`<div class="card"><h2>What every pin should read</h2><p>Set the dice you see on the board, with both buttons released. Then measure a pin against GND and compare.</p><div class="row" style="gap:16px 28px">${dicePick()}</div>${outputs(L)}<div class="row"><span>Good rolls to test:</span>${TESTS.map(([a,b])=>`<button data-roll="${a}${b}">${a}+${b}</button>`).join('')}</div></div>
+ return`<div class="card"><h2>What every pin should read</h2><p>Set the dice you see on the board, with both buttons released. Then measure a pin against GND and compare.</p><div class="row" style="gap:16px 28px">${dicePick()}</div>${outputs(L)}<div class="row"><span>Good rolls to test:</span>${TESTS.map(([a,b])=>`<button data-roll="${a}${b}">${a}+${b}</button>`).join('')}<button class="go" data-roll="any">Try another roll</button></div></div>
  <div class="card"><div class="row"><label for="ref"><b>Chip</b></label><select id="ref">${CHIPS.map(c=>`<option value="${c.ref}" ${c.ref===S.ref?'selected':''}>${c.ref}, ${c.type}: ${c.role}</option>`).join('')}</select></div><p class="mute">${h.t.job[0].toUpperCase()+h.t.job.slice(1)}, board ${h.b}, pin 1 in hole e${h.c}. Notch on the left. Tap a pin.</p><div class="scroll">${dip(S.ref,{sel:S.pin,L})}</div></div>${d}
  <div class="note"><p><b>About 1.0 to 1.7V on an input</b> means nothing is driving it: a wire is missing or loose. <b>An output between 0.8V and 2V</b> usually means two outputs are joined by mistake.</p></div>`}
 
@@ -448,7 +446,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin
  else if(d.go){setCur(+d.go);render();el('panel').querySelector('.card').scrollIntoView({block:'nearest'})}
  else if(d.jump){S.cur=+d.jump;S.st=ITEMS[S.cur].st;go('build')}
  else if(d.die){S['d'+d.die]=+d.n;S.path=S.path.slice(0,1);render()}
- else if(d.roll){S.d1=+d.roll[0];S.d2=+d.roll[1];render()}
+ else if(d.roll){const x=d.roll==='any'?[0,0].map(()=>1+Math.floor(Math.random()*6)):d.roll;S.d1=+x[0];S.d2=+x[1];render()}
  else if(d.wrong){S.path.push({net:T[d.wrong].net,pin:d.wrong});render()}
  else if(d.trail){S.path=S.path.slice(0,+d.trail+1);render()}
  else if(b.id==='prev')step(-1);else if(b.id==='skip')step(1);else if(b.id==='done')markDone();
