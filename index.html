@@ -358,8 +358,9 @@ const psuSvg=()=>{const p=at({psu:'+'}),m=at({psu:'-'}),c=(p.x+m.x)/2;return`<re
 function renderMat(){const m=el('mat');
  let w='',hot='',marks='',bar='<b>All four breadboards</b>',L=null;
  const did=ITEMS.filter(o=>S.done[o.id]);
- if(view==='build'){const cur=ITEMS[S.cur];const old=did.filter(o=>o!==cur),dr=l=>l.map(o=>drawItem(o)).join(''),wi=old.filter(o=>o.k==='wire'),now=o=>S.allw||o.st===cur.st;
-  w=`<g opacity=".16">${dr(wi.filter(o=>!now(o)))}</g>${dr(wi.filter(now))}${dr(old.filter(o=>o.k!=='wire'))}`;hot=drawItem(cur,1);bar+=`<span class="seg wv" role="group" aria-label="Wires to show"><button data-w="0" aria-pressed="${!S.allw}">This step</button><button data-w="1" aria-pressed="${!!S.allw}">All wires</button></span>`}
+ if(view==='build'){const cur=ITEMS[S.cur];/* ticked things only, or the whole finished board; the one you are on is always drawn, highlighted */
+  const on=(S.allw?ITEMS:did).filter(o=>o!==cur),dr=l=>l.map(o=>drawItem(o)).join('');
+  w=dr(on.filter(o=>o.k==='wire'))+dr(on.filter(o=>o.k!=='wire'));hot=drawItem(cur,1);bar+=`<span class="seg wv" role="group" aria-label="Wires to show"><button data-w="0" aria-pressed="${!S.allw}">Ticked</button><button data-w="1" aria-pressed="${!!S.allw}">All wires</button></span>`}
  else{L=levels(S.d1,S.d2);const n=view==='check'&&S.pin?T[S.ref+'-'+S.pin].net:view==='fix'&&S.path.length?S.path[S.path.length-1].net:null;
   if(n&&n!==V&&n!==G)hot=ITEMS.filter(o=>touches(o,n)).map(o=>drawItem(o,1)).join('');
   for(const k in COLS){const q=pos(T[k]),v=L[T[k].net];marks+=`<circle cx="${q.x}" cy="${q.y}" r="5" fill="${v?'#e0251b':'#1b62b5'}" stroke="#fff"/>`}
@@ -482,7 +483,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin
  else if(d.go){setCur(+d.go);render();el('panel').querySelector('.card').scrollIntoView({block:'nearest'})}
  else if(d.jump){S.cur=+d.jump;S.st=ITEMS[S.cur].st;go('build')}
  else if(d.die){S['d'+d.die]=+d.n;S.path=S.path.slice(0,1);render()}
- else if(d.w){S.allw=+d.w;render(false)}
+ else if(d.w){S.allw=+d.w;render()}
  else if(d.roll){const x=d.roll==='any'?[0,0].map(()=>1+Math.floor(Math.random()*6)):d.roll;S.d1=+x[0];S.d2=+x[1];render()}
  else if(d.wrong){S.path.push({net:T[d.wrong].net,pin:d.wrong});render()}
  else if(d.trail){S.path=S.path.slice(0,+d.trail+1);render()}
