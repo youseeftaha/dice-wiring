@@ -129,6 +129,7 @@ const ALT=saved.adder==='283'; /* 74LS283 instead of 74LS83: same job, other pin
 const quad=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],hex=[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]];
 const F2={1:'1A',2:'1B',3:'1Y',4:'2A',5:'2B',6:'2Y',7:'GND',8:'3Y',9:'3A',10:'3B',11:'4Y',12:'4A',13:'4B',14:'VCC'},F1={1:'1A',2:'1Y',3:'2A',4:'2Y',5:'3A',6:'3Y',7:'GND',8:'4Y',9:'4A',10:'5Y',11:'5A',12:'6Y',13:'6A',14:'VCC'};
 const ADD=ALT?'74LS283':'74LS83';
+const PSU='The power supply is not on the breadboards: it is your USB 5V breakout or 5V adapter. Keep it unplugged while you add wires.';
 const TYPES={
  '74LS161':{n:16,job:'4-bit counter',o:[11,12,13,14,15],f:{1:'MR',2:'CLK',3:'D0',4:'D1',5:'D2',6:'D3',7:'ENP',8:'GND',9:'LOAD',10:'ENT',11:'Q3',12:'Q2',13:'Q1',14:'Q0',15:'RCO',16:'VCC'}},
  '74LS138':{n:16,job:'3-to-8 decoder',o:[7,9,10,11,12,13,14,15],f:{1:'A',2:'B',3:'C',4:'E2',5:'E3',6:'E1',7:'Y7',8:'GND',9:'Y6',10:'Y5',11:'Y4',12:'Y3',13:'Y2',14:'Y1',15:'Y0',16:'VCC'}},
@@ -247,7 +248,7 @@ function join(st,list){for(const n of new Set(list.map(t=>T[t].net))){const on=o
 const pw=(r,w)=>r+'-'+Object.keys(C[r].t.f).find(i=>C[r].t.f[i]===w);
 STAGES.forEach((S,st)=>{
  if(!st){
-  add(st,{id:'psu+',k:'wire',net:V,a:{psu:'+'},z:rail(1,'t','+',22)});add(st,{id:'psu-',k:'wire',net:G,a:{psu:'-'},z:rail(1,'t','-',23)});
+  add(st,{id:'psu+',k:'wire',why:PSU,net:V,a:{psu:'+'},z:rail(1,'t','+',22)});add(st,{id:'psu-',k:'wire',why:PSU,net:G,a:{psu:'-'},z:rail(1,'t','-',23)});
   for(let b=1;b<=4;b++){const c=[0,10,10,57,37][b];add(st,{id:`rail${b}+`,k:'wire',net:V,a:rail(b,'t','+',c),z:rail(b,'b','+',c)});add(st,{id:`rail${b}-`,k:'wire',net:G,a:rail(b,'t','-',c+1),z:rail(b,'b','-',c+1)});
    if(b<4){add(st,{id:`link${b}+`,k:'wire',net:V,a:rail(b,'b','+',1),z:rail(b+1,'t','+',1)});add(st,{id:`link${b}-`,k:'wire',net:G,a:rail(b,'b','-',2),z:rail(b+1,'t','-',2)})}}
   part(st,'C100u','100µF capacitor','cap',rail(1,'t','+',25),rail(1,'t','-',26),V,'Long leg goes in the red rail, striped side in the blue rail. Backwards can make it burst.');return}
@@ -314,7 +315,7 @@ function boardsSvg(){let o='';
  for(const k in LED){const a=pos(T[k+'.A']),z=pos(T[k+'.K']),x=(a.x+z.x)/2,y=(a.y+z.y)/2;o+=`<circle data-led="${k}" cx="${x}" cy="${y}" r="10" fill="${LED[k].col}" stroke="#0004"/><text x="${a.x+(LED[k].k==='x'?0:-5)}" y="${a.y+(LED[k].k==='x'?9:3)}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0008" stroke-width=".4">+</text>`}
  return o}
 const DEFS=`<defs><pattern id="hp" x="28" y="0" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern><pattern id="hp2" x="28" y="44" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern><pattern id="hp3" x="28" y="128" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern></defs>`;
-const at=h=>h.psu?{x:X(h.psu==='+'?14:15),y:-16}:pos(h);
+const at=h=>h.psu?{x:X(h.psu==='+'?21:24),y:-37}:pos(h);
 function wirePath(a,z){const dx=z.x-a.x,dy=z.y-a.y,l=Math.hypot(dx,dy)||1,k=Math.min(26,l*.16),m=(a.x+z.x)/2-dy/l*k,n=(a.y+z.y)/2+dx/l*k;return`M${a.x} ${a.y}Q${m} ${n} ${z.x} ${z.y}`}
 function drawItem(o,hot){if(o.k==='place'){if(!hot)return'';const b=boxOf(o.ref);return`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}
  const a=at(o.a),z=at(o.z),c=WC[color(o.net)];let g='';
@@ -333,7 +334,10 @@ const litOf=(L,d)=>[...'abcdefg'].filter(s=>L[d+'_'+s]===1).join('');
 const PIP={1:'C',2:['TL','BR'],3:['TL','C','BR'],4:['TL','TR','BL','BR'],5:['TL','TR','BL','BR','C'],6:['TL','TR','BL','BR','ML','MR']},PP={TL:[10,10],TR:[30,10],ML:[10,20],C:[20,20],MR:[30,20],BL:[10,30],BR:[30,30]};
 const face=(set,on='currentColor',off='none')=>Object.keys(PP).map(k=>`<circle cx="${PP[k][0]}" cy="${PP[k][1]}" r="4.2" fill="${set.includes(k)?on:off}"/>`).join('');
 
-const viewAll='0 -24 796 1032';
+const viewAll='0 -72 796 1080';
+/* The 5V supply is not on the boards: drawn above board 1 so its two leads start somewhere you can see. */
+const psuStep=()=>view==='build'&&!!ITEMS[S.cur].a?.psu;
+const psuSvg=()=>{const p=at({psu:'+'}),m=at({psu:'-'}),c=(p.x+m.x)/2;return`<rect x="${c-56}" y="-67" width="112" height="43" rx="7" fill="#34303c" stroke="#fff" stroke-opacity=".7"/><text x="${c}" y="-53" font-size="10.5" font-weight="700" text-anchor="middle" fill="#fff">5V power supply</text><text x="${p.x-17}" y="-32" font-size="15" font-weight="700" text-anchor="middle" fill="#ff8a96">+</text><text x="${m.x+17}" y="-32" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">−</text><circle cx="${p.x}" cy="${p.y}" r="5" fill="#d8261c" stroke="#fff"/><circle cx="${m.x}" cy="${m.y}" r="5" fill="#15181b" stroke="#fff"/>`};
 function renderMat(){const m=el('mat');
  let w='',hot='',marks='',bar='<b>All four breadboards</b>',L=null;
  const did=ITEMS.filter(o=>S.done[o.id]);
@@ -345,7 +349,7 @@ function renderMat(){const m=el('mat');
   for(const h of CHIPS)for(let i=1;i<=h.t.n;i++){const t=T[h.ref+'-'+i],v=L[t.net],q=pos(t),f=v===1?'#e0251b':v===0?'#1b62b5':v==='P'||v==='A'?'#e0a800':'#9a9a94';marks+=`<circle data-pin="${h.ref}-${i}" cx="${q.x}" cy="${q.y}" r="5" fill="${f}" stroke="#fff" stroke-width="1"><title>${h.ref} pin ${i}, ${t.net||'not used'}</title></circle>`}
   if(view==='check'){const b=boxOf(S.ref);marks+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3"/>`;if(S.pin){const q=pos(T[S.ref+'-'+S.pin]);marks+=`<circle cx="${q.x}" cy="${q.y}" r="8" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}}
   bar=`<b>Pins for a roll of ${S.d1} and ${S.d2}</b><span><span style="color:#ffb3ad">●</span> red HIGH&ensp;<span style="color:#9fd0ff">●</span> blue LOW&ensp;tap a pin</span>`}
- m.innerHTML=`<div class="bar">${bar}</div><div class="scroller"><svg class="all" viewBox="${viewAll}" ${mono} role="img" aria-label="Drawing of the four breadboards with chips and wires">${DEFS}<g id="scene">${boardsSvg()}${w}${marks}<g class="hot">${hot}</g></g>${boardNames()}</svg></div>`;
+ m.innerHTML=`<div class="bar">${bar}</div><div class="scroller"><svg class="all" viewBox="${viewAll}" ${mono} role="img" aria-label="Drawing of the four breadboards with chips and wires">${DEFS}${psuStep()?'':psuSvg()}<g id="scene">${boardsSvg()}${psuStep()?psuSvg():''}${w}${marks}<g class="hot">${hot}</g></g>${boardNames()}</svg></div>`;
   const E=L||levels(S.d1,S.d2);for(const d in DISP){const g=el('dg-'+d);g.innerHTML=seg7(view==='build'?'':litOf(E,d))}
  if(view!=='build')for(const c of m.querySelectorAll('[data-led]')){const k=c.dataset.led;c.setAttribute('opacity',isLit(k,E)?1:.22)}}
 
@@ -362,19 +366,19 @@ function dip(r,{sel=0,L=null,flat=0}={}){const h=C[r],n=h.t.n,m=n/2,P=62,W=m*P+1
 
 /* ============ 8. VIEWS ============ */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const termName=(h,t)=>h.psu?(h.psu==='+'?'5V supply, + lead':'5V supply, − lead'):t?T[t].name:h.rail==='+'?'+5V rail':'GND rail';
+const termName=(h,t)=>h.psu?(h.psu==='+'?'5V power supply, + lead':'5V power supply, − lead'):t?T[t].name:h.rail==='+'?'+5V rail':'GND rail';
 const refName=r=>C[r]?`${r} (${C[r].type})`:LED[r]?`LED ${LED[r].name}`:DISP[r]?`${r} (${DISP[r].w} display)`:`${r} (die ${r.slice(2)} button)`;
 function title(o){if(o.k==='place')return`Put in ${refName(o.ref)}`;if(o.kind==='diode')return`Put in ${o.val}, stripe at the top`;const s=`${termName(o.a,o.at)} to ${termName(o.z,o.zt)}`;return o.k==='part'?`${o.val}: ${s}`:s}
 function holes(o){if(o.k==='place'){const r=o.ref;if(C[r])return`Board ${C[r].b}: pin 1 in e${C[r].c}, notch on the left`;if(LED[r])return`Board ${LED[r].b}: long leg ${T[r+'.A'].row}${T[r+'.A'].c}, short leg ${T[r+'.K'].row}${T[r+'.K'].c}`;if(DISP[r])return`Board 3: pin 1 in c${DISP[r].c}, pin 10 in g${DISP[r].c}`;return`Board 1: legs in e${BTN[r].c}, f${BTN[r].c}, e${BTN[r].c+2}, f${BTN[r].c+2}`}
  return(o.a.psu?'supply':shortHole(o.a))+' → '+shortHole(o.z)}
-function loupe(h,vw=170,vh=120,box){let{x,y}=box?{x:box.x+box.w/2,y:box.y+box.h/2}:at(h);const cx=Math.min(Math.max(x-vw/2,-6),800-vw),cy=Math.max(y-vh/2+(box||h.psu?0:h.s==='t'?24:-24),-24);return`<svg viewBox="${cx} ${cy} ${vw} ${vh}" ${mono} aria-hidden="true"><use href="#scene"/></svg>`}
+function loupe(h,vw=170,vh=120,box){let{x,y}=box?{x:box.x+box.w/2,y:box.y+box.h/2}:at(h);const cx=Math.min(Math.max(x-vw/2,-6),800-vw),cy=psuStep()?-72:Math.max(y-vh/2+(box?0:h.s==='t'?24:-24),-24);return`<svg viewBox="${cx} ${cy} ${vw} ${vh}" ${mono} aria-hidden="true"><use href="#scene"/></svg>`}
 const placeTip=r=>C[r]?`Notch (or dot) on the left. Pin 1 is bottom left. Count along the bottom to pin ${C[r].t.n/2}, then back along the top from the right.`:LED[r]?'The long leg is +. The flat edge of the LED marks the short leg.':DISP[r]?'Decimal point at the bottom right. It must be common cathode, such as the 5161AS. Check your display’s datasheet: if its pins differ, follow the segment letters, not the pin numbers.':'Sits across the middle gap. The wires use diagonally opposite corners, so it works either way round.';
 
 function buildView(){const list=ITEMS.filter(o=>o.st===S.st),i=S.cur,o=ITEMS[i],St=STAGES[S.st],place=o.k==='place',c=color(o.net||''),tot=ITEMS.filter(x=>S.done[x.id]).length;
  const cnt=st=>{const l=ITEMS.filter(x=>x.st===st);return[l.filter(x=>S.done[x.id]).length,l.length]};
  
  const card=`<div class="ends ${place?'one':''}">${place?`<figure>${loupe(0,255,105,boxOf(o.ref))}<figcaption><b>${esc(holes(o))}</b>${placeTip(o.ref)}</figcaption></figure>`:[[o.a,o.at],[o.z,o.zt]].map(([h,t],k)=>`<figure>${loupe(h)}<figcaption><b>${h.psu?'Supply '+(h.psu==='+'?'+':'−'):h.rail?(h.rail==='+'?'Red + rail':'Blue − rail'):h.row+h.c}</b>${esc(termName(h,t))}${t&&T[t].fn?` (${T[t].fn})`:''}${h.psu?'':`<br>Board ${h.b}${h.rail?', '+(h.s==='t'?'top':'bottom')+' edge':''}`}</figcaption></figure>`).join('')}</div>
-  ${place?'':`<p>${o.k==='wire'?`<span class="sw" style="background:${WC[c]}"></span> ${c[0].toUpperCase()+c.slice(1)} wire. <b>${esc(o.net)}</b>: ${esc(INFO[o.net]||'')}.`:esc(o.why)}</p>`}`;
+  ${place?'':`<p>${o.k==='wire'?`<span class="sw" style="background:${WC[c]}"></span> ${c[0].toUpperCase()+c.slice(1)} wire. <b>${esc(o.net)}</b>: ${esc(INFO[o.net]||'')}.${o.a.psu?' '+esc(o.why):''}`:esc(o.why)}</p>`}`;
  return`<div class="row sp"><h3>${St.t}</h3><span class="mute">${tot} of ${ITEMS.length} done</span></div>
  <div class="stages" role="group" aria-label="Steps">${STAGES.map((s,k)=>{const[a,b]=cnt(k);return`<button data-st="${k}" aria-pressed="${k===S.st}">${s.t}<br><span style="opacity:.75">${a}/${b}</span><i style="width:${a/b*100}%"></i></button>`}).join('')}</div>
  <div class="card" aria-live="polite"><h2>${esc(title(o))}</h2>${card}
