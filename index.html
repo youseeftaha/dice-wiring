@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dice wiring">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Dice game wiring</title>
+<style>
+:root{color-scheme:light dark;
+--mat:light-dark(#1d5c97,#123a60);--mat2:light-dark(#2b6ca9,#1a4a77);--bg:light-dark(#fff,#10151b);--ink:light-dark(#10151b,#edf1f5);
+--mute:light-dark(#54606c,#a3b0bd);--line:light-dark(#d5dbe1,#2c3640);--soft:light-dark(#eef2f6,#1a222b);--red:light-dark(#cf1f17,#ff6a5e);--btn:#cf1f17;
+--hi:light-dark(#c01810,#ff7a6e);--lo:light-dark(#175a9c,#7db9f5);--ok:light-dark(#1a7a3c,#5fce86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:22px;line-height:1.1;font-weight:700;white-space:nowrap}
+h2{font-size:30px;line-height:1.1;font-weight:700;text-wrap:balance}
+h3{font-size:18px;line-height:1.25;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mat2);outline-offset:2px}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}button.go:hover{filter:brightness(1.1)}
+button.link{border:0;padding:0 2px;min-height:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.mute{color:var(--mute)}.sm{font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:9}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:10px 12px;color:var(--ink);text-decoration:none;border-radius:6px}
+nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.find{position:relative;flex:1 1 220px;max-width:380px;margin-left:auto}
+.find input{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--soft)}
+#hits{position:absolute;inset:48px 0 auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0004;overflow:hidden}
+#hits:empty{display:none}#hits button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start}
+#mat{background:var(--mat);color:#fff;position:sticky;top:61px;height:calc(100vh - 61px);min-height:480px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#mat .bar{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;justify-content:space-between}
+.scroller{display:contents}
+#mat svg.all{flex:1;width:100%;min-height:0;touch-action:manipulation}
+#panel{padding:20px clamp(16px,2.4vw,36px) 60px;display:grid;gap:22px;align-content:start;max-width:900px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.sp{justify-content:space-between}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stages button{position:relative;padding:6px 9px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;min-height:50px}
+.stages button i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
+.stages button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:grid;gap:14px}
+.ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ends.one{grid-template-columns:1fr}
+figure{margin:0;background:var(--mat);color:#fff;border-radius:8px;overflow:hidden;display:grid}
+figure svg{display:block;width:100%;height:auto;aspect-ratio:17/12}.ends.one figure svg{aspect-ratio:17/7}
+figcaption{padding:8px 12px 10px;font-size:15px;line-height:1.3}figcaption b{font-size:22px;display:block}
+.sw{display:inline-block;width:34px;height:10px;border-radius:5px;border:1px solid #0005;vertical-align:1px}
+.list{list-style:none;padding:0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--line);align-items:center}
+.list li.cur{background:var(--soft);box-shadow:inset 0 0 0 2px var(--red)}
+.list label{display:grid;place-items:center;height:48px;cursor:pointer}
+.list input{width:22px;height:22px;accent-color:var(--ok);margin:0}
+.list li>button{border:0;background:none;border-radius:0;text-align:left;padding:6px 8px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 12px;line-height:1.3}
+.list li.did>button{color:var(--mute)}.list li>button span:last-child{font-size:14px;color:var(--mute)}
+.test{background:var(--mat);color:#fff;padding:16px 18px;border-radius:8px}.test p{max-width:70ch}
+.note{background:var(--soft);padding:14px 16px;border-radius:8px}.note p+p{margin-top:8px}
+.scroll{overflow-x:auto}
+.pin{min-width:430px;display:block;width:100%}
+.pin [data-pin],svg [data-pin]{cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+.dice{display:flex;gap:6px;flex-wrap:wrap}.dice button{width:48px;height:48px;padding:4px}.dice button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.dice svg{width:100%;height:100%;display:block}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;background:#0c0f12;color:#fff;border-radius:8px;padding:14px;align-items:center;text-align:center;font-size:14px}
+.out svg{height:82px;max-width:100%;display:block;margin:auto}.lamp{width:30px;height:30px;border-radius:50%;margin:8px auto 6px;background:#2c3238}
+.H{color:var(--hi);font-weight:700}.L{color:var(--lo);font-weight:700}
+select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;max-width:100%}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:9px 0;font-weight:700}details ul,details ol{padding:0 0 10px 22px}details li{margin:4px 0}
+.trail{display:flex;flex-wrap:wrap;gap:6px}
+.meas{display:grid;gap:0;border-top:1px solid var(--line)}.meas>div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+kbd{border:1px solid currentColor;border-radius:4px;padding:0 5px;font:inherit;font-size:13px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}header{position:relative}
+#mat{position:static;height:auto;min-height:0;order:2;padding:12px 16px}#mat svg.all{width:100%;height:auto}
+#panel{max-width:none}}
+@media(max-width:600px){header{padding:8px 16px}h2{font-size:25px}.stages{display:flex;overflow-x:auto}.stages button{flex:none;width:118px}.find{max-width:none}
+figcaption b{font-size:18px}figcaption{padding:6px 9px 9px;font-size:13px}figure svg{aspect-ratio:1}
+.list li>button{grid-template-columns:minmax(0,1fr)}.scroller{display:block;overflow-x:auto}.scroller svg.all{min-width:700px}table{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.hot circle.ring{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+@media print{#mat,nav,.find{display:none}main{display:block}}
+@supports not (color:light-dark(#fff,#000)){:root{--mat:#1d5c97;--mat2:#2b6ca9;--bg:#fff;--ink:#10151b;--mute:#54606c;--line:#d5dbe1;--soft:#eef2f6;--red:#cf1f17;--btn:#cf1f17;--hi:#c01810;--lo:#175a9c;--ok:#1a7a3c}@media(prefers-color-scheme:dark){:root{--mat:#123a60;--mat2:#1a4a77;--bg:#10151b;--ink:#edf1f5;--mute:#a3b0bd;--line:#2c3640;--soft:#1a222b;--red:#ff6a5e;--btn:#cf1f17;--hi:#ff7a6e;--lo:#7db9f5;--ok:#5fce86}}}
+html{-webkit-text-size-adjust:100%}
+button,a,label,summary,[data-pin],[data-chip]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,nav,.stages{-webkit-user-select:none;user-select:none}
+#install{background:var(--mat);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px}
+#install[hidden]{display:none}#install button{background:none;border-color:#fff8;color:#fff;flex:none}
+@media(hover:none){.keys{display:none}}
+@media(max-width:1000px){
+header{padding-top:calc(8px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header h1{display:none}.find{max-width:none;flex:1 1 100%}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav a{text-align:center;padding:11px 2px;font-size:14px;white-space:nowrap}
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+#panel{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:14px}
+.acts{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom));z-index:8;background:var(--bg);padding:8px 0;flex-wrap:nowrap}
+.acts button{min-height:50px;flex:1 1 auto;padding:8px 10px}.acts .go{flex:2 1 auto}}
+@media(max-width:1000px) and (max-height:500px){.acts{position:static}nav a{padding:6px 2px}body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<div id="install" hidden><span>To install: tap Share, then “Add to Home Screen”.</span><button id="noinstall">Hide</button></div>
+<header>
+<h1>Dice game wiring</h1>
+<nav aria-label="Sections"><a href="#build">Build</a><a href="#check">Check a pin</a><a href="#fix">Fix a fault</a><a href="#parts">Parts</a></nav>
+<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Find a pin, chip or signal: U9-5, TENS, D7" aria-label="Find a pin, chip or signal"><div id="hits"></div></div>
+</header>
+<main><div id="mat"></div><div id="panel"></div></main>
+<script>
+/* ============ 1. THE CIRCUIT: Dice_Wiring_Guide.pdf (one source of truth) ============ */
+const KEY='dice-74138-7448-1';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const ALT=saved.adder==='283'; /* 74LS283 instead of 74LS83: same job, other pins */
+const quad=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],hex=[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]];
+const F2={1:'1A',2:'1B',3:'1Y',4:'2A',5:'2B',6:'2Y',7:'GND',8:'3Y',9:'3A',10:'3B',11:'4Y',12:'4A',13:'4B',14:'VCC'},F1={1:'1A',2:'1Y',3:'2A',4:'2Y',5:'3A',6:'3Y',7:'GND',8:'4Y',9:'4A',10:'5Y',11:'5A',12:'6Y',13:'6A',14:'VCC'};
+const ADD=ALT?'74LS283':'74LS83';
+const TYPES={
+ '74LS161':{n:16,job:'4-bit counter',o:[11,12,13,14,15],f:{1:'MR',2:'CLK',3:'D0',4:'D1',5:'D2',6:'D3',7:'ENP',8:'GND',9:'LOAD',10:'ENT',11:'Q3',12:'Q2',13:'Q1',14:'Q0',15:'RCO',16:'VCC'}},
+ '74LS138':{n:16,job:'3-to-8 decoder',o:[7,9,10,11,12,13,14,15],f:{1:'A',2:'B',3:'C',4:'E2',5:'E3',6:'E1',7:'Y7',8:'GND',9:'Y6',10:'Y5',11:'Y4',12:'Y3',13:'Y2',14:'Y1',15:'Y0',16:'VCC'}},
+ [ADD]:ALT?{n:16,job:'4-bit adder',o:[1,4,9,10,13],f:{1:'S2',2:'B2',3:'A2',4:'S1',5:'A1',6:'B1',7:'C0',8:'GND',9:'C4',10:'S4',11:'B4',12:'A4',13:'S3',14:'A3',15:'B3',16:'VCC'}}
+  :{n:16,job:'4-bit adder',o:[2,6,9,14,15],f:{1:'A4',2:'S3',3:'A3',4:'B3',5:'VCC',6:'S2',7:'B2',8:'A2',9:'S1',10:'A1',11:'B1',12:'GND',13:'C0',14:'C4',15:'S4',16:'B4'}},
+ '74LS48':{n:16,job:'display driver',o:[9,10,11,12,13,14,15],f:{1:'B',2:'C',3:'LT',4:'BI/RBO',5:'RBI',6:'D',7:'A',8:'GND',9:'QE',10:'QD',11:'QC',12:'QB',13:'QA',14:'QG',15:'QF',16:'VCC'}},
+ '74LS08':{n:14,job:'4 AND gates',o:[3,6,8,11],f:F2,g:quad,fn:(a,b)=>a&b},'74LS32':{n:14,job:'4 OR gates',o:[3,6,8,11],f:F2,g:quad,fn:(a,b)=>a|b},
+ '74LS86':{n:14,job:'4 XOR gates',o:[3,6,8,11],f:F2,g:quad,fn:(a,b)=>a^b},'74LS00':{n:14,job:'4 NAND gates',o:[3,6,8,11],f:F2,g:quad,fn:(a,b)=>1-(a&b)},
+ '74LS04':{n:14,job:'6 NOT gates',o:[2,4,6,8,10,12],f:F1,g:hex,fn:a=>1-a},'74LS14':{n:14,job:'6 Schmitt NOT gates',o:[2,4,6,8,10,12],f:F1,g:hex,fn:a=>1-a}};
+const V='+5V',G='GND';
+const byFn=(ty,m)=>Array.from({length:16},(_,i)=>{const f=TYPES[ty].f[i+1];return f==='VCC'?V:f==='GND'?G:m[f]||''});
+const seg=d=>['e','d','c','b','a','g','f'].map(s=>d+'_'+s);
+/* type, board, first column, role, signal on pin 1..n ('' = leave empty) */
+const CH={
+ U1:['74LS161',1,2,'Die 1 counter',[V,'CLK',V,G,G,G,'RUN1',G,'LOAD1','RUN1','','a2','a1','a0','',V]],
+ U2:['74LS138',1,12,'Die 1 decoder',['a0','a1','a2',G,G,V,'',G,'A_Y6','A_Y5','A_Y4','A_Y3','A_Y2','A_Y1','',V]],
+ U3:['74LS161',2,2,'Die 2 counter',[V,'CLK',V,G,G,G,'RUN2',G,'LOAD2','RUN2','','b2','b1','b0','',V]],
+ U4:['74LS138',2,12,'Die 2 decoder',['b0','b1','b2',G,G,V,'',G,'B_Y6','B_Y5','B_Y4','B_Y3','B_Y2','B_Y1','',V]],
+ U5:[ADD,3,2,'Adds die 1 and die 2',byFn(ADD,{A1:'a0',A2:'a1',A3:'a2',A4:G,B1:'b0',B2:'b1',B3:'b2',B4:G,C0:G,S1:'S1',S2:'S2',S3:'S3',S4:'S4'})],
+ U6:[ADD,3,12,'Turns 10 to 12 into two digits',byFn(ADD,{A1:'S1',A2:'S2',A3:'S3',A4:'S4',B1:G,B2:'TENS',B3:'TENS',B4:G,C0:G,S1:'UNIT1',S2:'UNIT2',S3:'UNIT4',S4:'UNIT8'})],
+ U7:['74LS48',3,47,'Units display driver',['UNIT2','UNIT4',V,'',V,'UNIT8','UNIT1',G,...seg('DS2'),V]],
+ U8:['74LS48',3,23,'Tens display driver',[G,G,V,'',V,G,'TENS',G,...seg('DS1'),V]],
+ U9:['74LS08',2,57,'Dice reload, TENS and WIN',['a1','a2','SIX1','b1','b2','SIX2',G,'TENS','S4','S3or2','S2and1','S2','S1',V]],
+ U10:['74LS08',4,2,'WIN and LOSE',['S4xor3','S2and1','WIN','UNDER4','S2','IS2or3',G,'',G,G,'',G,G,V]],
+ U11:['74LS32',4,11,'TENS, LOSE and DOUBLE',['S3','S2','S3or2','S4','S3','S4or3',G,'DIF01','DIF0','DIF1','DIFF','DIF01','DIF2',V]],
+ U12:['74LS86',4,20,'WIN and DOUBLE',['S4','S3','S4xor3','a0','b0','DIF0',G,'DIF1','a1','b1','DIF2','a2','b2',V]],
+ U13:['74LS00',2,48,'Dice reload and LOSE',['SIX1','RUN1','LOAD1','SIX2','RUN2','LOAD2',G,'NOT12','S4','S3','LOSE','NOT2or3','NOT12',V]],
+ U14:['74LS04',4,29,'LOSE and DOUBLE',['S4or3','UNDER4','IS2or3','NOT2or3','DIFF','DOUBLE',G,'',G,'',G,'',G,V]],
+ U15:['74LS14',1,48,'Buttons and clock',['BTN1','RUN1','BTN2','RUN2','OSC','CLK',G,'',G,'',G,'',G,V]]};
+const chip=r=>({ref:r,type:CH[r][0],b:CH[r][1],c:CH[r][2],role:CH[r][3],nets:CH[r][4],t:TYPES[CH[r][0]]});
+const CHIPS=Object.keys(CH).map(chip),C=Object.fromEntries(CHIPS.map(c=>[c.ref,c]));
+const BN=['','Die 1, clock and buttons','Die 2 and its gates','Sum and displays','Results'];
+/* Diodes: each stands across the middle gap in its own column, 21 to 31. Stripe (cathode) in row f, plain end (anode) in row e. */
+const COLS={},DIO={},MX={};
+[['A','U2',1,0],['B','U4',2,11]].forEach(([x,u,b,k])=>{
+ [[14,'_CEN'],[12,'_CEN'],[10,'_CEN'],[11,'_TLBR'],[10,'_TLBR'],[9,'_TLBR'],[13,'_TRBL'],[12,'_TRBL'],[11,'_TRBL'],[10,'_TRBL'],[9,'_TRBL']].forEach(([p,n],i)=>{const d='D'+(k+i+1);DIO[d]={b,c:21+i,pin:`${u}-${p}`,net:x+n};(MX[x+n]||=[]).push(d)})});
+/* LEDs. k: t/b = both legs in the top/bottom half, x = straddles the gap. net = the signal that decides if it is lit. */
+const LED={};
+[['D23','TL',0,'t','R1'],['D24','TR',13,'t','R2'],['D25','ML',4,'x','R3'],['D26','C',7,'x','R4'],['D27','MR',10,'x','R5'],['D28','BL',0,'b','R11'],['D29','BR',13,'b','R6'],
+ ['D30','TL',0,'t','R12'],['D31','TR',13,'t','R7'],['D32','ML',4,'x','R13'],['D33','C',7,'x','R8'],['D34','MR',10,'x','R14'],['D35','BL',0,'b','R9'],['D36','BR',13,'b','R10']]
+ .forEach(([d,p,dx,k,r],i)=>{const b=i<7?1:2,x='AB'[b-1];LED[d]={b,c:32+dx,k,p,r,net:x+{TL:'_TLBR',BR:'_TLBR',TR:'_TRBL',BL:'_TRBL',ML:'_Y6',MR:'_Y6',C:'_CEN'}[p],col:'#e8291f',name:`${d}, die ${b} ${{TL:'top left',TR:'top right',ML:'middle left',C:'center',MR:'middle right',BL:'bottom left',BR:'bottom right'}[p]}`}});
+const RES={D37:['WIN',44,'#1fa84a','green WIN','R17'],D38:['LOSE',52,'#e8291f','red LOSE','R18'],D39:['DOUBLE',60,'#f3c51b','yellow DOUBLE','R19']};
+for(const d in RES){const[n,c,col,w,r]=RES[d];LED[d]={b:4,c,k:'x',net:n,col,name:`${d}, ${w}`,r,res:1};COLS['pre'+d]={b:4,c:c-4,net:n,w:'start of '+r}}
+const isLit=(k,L)=>LED[k].res?L[LED[k].net]===1:L[LED[k].net]===0;
+const DISP={DS1:{b:3,c:34,w:'tens'},DS2:{b:3,c:40,w:'units'}},DPIN={a:7,b:6,c:4,d:2,e:1,f:9,g:10};
+const BTN={SW1:{b:1,c:57,net:'BTN1',r:'R15',cp:'C16',u:'U15-1'},SW2:{b:1,c:61,net:'BTN2',r:'R16',cp:'C17',u:'U15-3'}};
+const INFO={'+5V':'Power, red rail',GND:'Ground, blue rail',CLK:'Fast clock from U15, shared by both dice',OSC:'Clock timing point between R20 and C18',
+BTN1:'Die 1 button: HIGH normally, LOW while pressed',BTN2:'Die 2 button: HIGH normally, LOW while pressed',RUN1:'HIGH while button 1 is held, so die 1 counts',RUN2:'HIGH while button 2 is held, so die 2 counts',
+SIX1:'HIGH when die 1 is at 6',SIX2:'HIGH when die 2 is at 6',LOAD1:'Goes LOW at 6 so die 1 restarts at 1',LOAD2:'Goes LOW at 6 so die 2 restarts at 1',
+A_CEN:'Die 1 center dot, joined through diodes',B_CEN:'Die 2 center dot, joined through diodes',A_TLBR:'Die 1 top-left and bottom-right dots, joined through diodes',B_TLBR:'Die 2 top-left and bottom-right dots, joined through diodes',A_TRBL:'Die 1 top-right and bottom-left dots, joined through diodes',B_TRBL:'Die 2 top-right and bottom-left dots, joined through diodes',
+S1:'Total, the 1s bit',S2:'Total, the 2s bit',S3:'Total, the 4s bit',S4:'Total, the 8s bit',TENS:'HIGH when the total is 10 or more',UNIT1:'Units digit, the 1s bit',UNIT2:'Units digit, the 2s bit',UNIT4:'Units digit, the 4s bit',UNIT8:'Units digit, the 8s bit',
+S3or2:'S3 OR S2, used for TENS',S2and1:'S2 AND S1, used for WIN',S4xor3:'S4 XOR S3, used for WIN',S4or3:'S4 OR S3, HIGH when the total is 4 or more',UNDER4:'HIGH when the total is under 4',IS2or3:'HIGH when the total is 2 or 3',NOT2or3:'LOW when the total is 2 or 3',NOT12:'LOW when the total is 12',
+WIN:'HIGH when the total is 7 or 11',LOSE:'HIGH when the total is 2, 3 or 12',DOUBLE:'HIGH when both dice are equal',DIF01:'HIGH when the 1s or 2s bits differ',DIFF:'HIGH when the dice are different'};
+['1s','2s','4s'].forEach((w,i)=>{INFO['a'+i]=`Die 1 number, the ${w} bit`;INFO['b'+i]=`Die 2 number, the ${w} bit`;INFO['DIF'+i]=`HIGH when a${i} and b${i} are different`});
+for(let y=1;y<=6;y++){INFO['A_Y'+y]=`LOW when die 1 shows ${y}`;INFO['B_Y'+y]=`LOW when die 2 shows ${y}`}
+for(const d in DISP)for(const s of 'abcdefg')INFO[d+'_'+s]=`${d} (${DISP[d].w}), segment ${s}. HIGH means lit`;
+const WC={red:'#d8261c',black:'#15181c',yellow:'#f2c230',blue:'#2f86e0',green:'#27a35a',orange:'#ef7d1a',purple:'#8d4bc9'};
+const color=n=>n===V?'red':n===G?'black':/^(CLK|OSC|BTN|RUN)/.test(n)?'yellow':/^(a\d|A_|SIX1|LOAD1)/.test(n)?'blue':/^(b\d|B_|SIX2|LOAD2)/.test(n)?'green':/^(S\d$|TENS|UNIT|DS|S3or2)/.test(n)?'orange':'purple';
+
+/* ============ 2. BREADBOARD NODES ============ */
+/* Column 1 left, row a at the bottom, row j at the top. a-e of a column are one node, f-j another. */
+const T={};
+for(const h of CHIPS)for(let p=1;p<=h.t.n;p++){const bot=p<=h.t.n/2,c=bot?h.c+p-1:h.c+h.t.n-p;
+ T[h.ref+'-'+p]={b:h.b,c,s:bot?'b':'t',row:bot?'e':'f',free:[...(bot?'abcd':'jihg')],name:`${h.ref} pin ${p}`,net:h.nets[p-1],fn:h.t.f[p],ref:h.ref,pin:p}}
+for(const k in COLS){const o=COLS[k];T[k]={b:o.b,c:o.c,s:'t',row:'f',free:[...'jihgf'],name:`column ${o.c}`,fn:o.w,net:o.net,ref:k}}
+for(const k in DIO){const o=DIO[k];T[k+'.K']={b:o.b,c:o.c,s:'t',row:'f',free:[...'jihg'],name:k+' stripe end',net:T[o.pin].net,ref:k};T[k+'.A']={b:o.b,c:o.c,s:'b',row:'e',free:[...'abcd'],name:k+' plain end',net:o.net,ref:k}}
+for(const k in LED){const l=LED[k];
+ if(l.k==='x'){T[k+'.A']={b:l.b,c:l.c,s:'t',row:'f',free:[...'jihg']};T[k+'.K']={b:l.b,c:l.c,s:'b',row:'e',free:[...'abcd']}}
+ else{const t=l.k==='t',f=t?'jigf':'abde',row=t?'h':'c';T[k+'.A']={b:l.b,c:l.c,s:l.k,row,free:[...f]};T[k+'.K']={b:l.b,c:l.c+1,s:l.k,row,free:[...f]}}
+ Object.assign(T[k+'.A'],{name:k+' long leg',net:k+' +',ref:k});Object.assign(T[k+'.K'],{name:k+' short leg',net:l.res?G:l.net,ref:k})}
+for(const d in DISP)for(let p=1;p<=10;p++){const b=p<=5,s=Object.keys(DPIN).find(s=>DPIN[s]===p);
+ T[d+'-'+p]={b:3,c:DISP[d].c+(b?p-1:10-p),s:b?'b':'t',row:b?'c':'g',free:[...(b?'ab':'jih')],name:`${d} pin ${p}`,fn:s?'segment '+s:p===5?'dot':'common',net:p===3||p===8?G:s?d+'_'+s:'',ref:d,pin:p}}
+for(const k in BTN){const b=BTN[k];T[k+'.1']={b:1,c:b.c,s:'b',row:'e',free:[...'abcd'],name:k+' left leg',net:G,ref:k};T[k+'.2']={b:1,c:b.c+2,s:'t',row:'f',free:[...'jihg'],name:k+' right leg',net:b.net,ref:k}}
+
+/* ============ 3. BUILD STEPS -> every wire, part and hole ============ */
+const p=(r,...n)=>n.map(x=>r+'-'+x);
+const sigs=r=>C[r].nets.flatMap((n,i)=>n&&n!==V&&n!==G?[r+'-'+(i+1)]:[]);
+const dieLeds=b=>Object.keys(LED).filter(k=>!LED[k].res&&LED[k].b===b);
+const dieStep=(b,x,u,v,run)=>({t:'Die '+b,con:[u,v],place:dieLeds(b),dio:Object.keys(DIO).filter(d=>DIO[d].net[0]===x),
+ sig:[...sigs(u),...p(v,1,2,3,9,10,11,12,13,14),...p('U9',...(b===1?[1,2,3]:[4,5,6])),...p('U13',...(b===1?[1,2,3]:[4,5,6])),...p('U15',run,6),...Object.keys(DIO).filter(d=>DIO[d].net[0]===x).flatMap(d=>[d+'.K',d+'.A']),...dieLeds(b).map(k=>k+'.K')],
+ intro:`The 11 diodes stand side by side across the middle gap of board ${b}, in columns 21 to 31. The stripe is always on the top side. Wires then join the stripes to ${v} and the plain ends to the dots.`,
+ test:`Hold and release SW${b} several times. Die ${b} must land on a proper face from 1 to 6 every time. To watch it count, swap C18 for a 100µF capacitor, long leg to U15 pin 5: it then runs at roughly 5 to 10 counts a second. Put the 100nF back afterwards.`});
+const TIE=[...p('U10',9,10,12,13),...p('U14',9,11,13),...p('U15',9,11,13)];
+const STAGES=[
+ {t:'Power rails',intro:'Join the rails of all four boards so every red rail is +5V and every blue rail is GND. Keep the supply unplugged while you wire.',
+  test:'Plug in the supply and measure each red rail against each blue rail, at both ends: about 5V everywhere, never above 5.25V. If the printed red or blue line has a break in the middle of the board, bridge it with a short wire. Then unplug.'},
+ {t:'Chips and power',chips:Object.keys(CH),intro:ALT?'Every chip has GND on its bottom right pin and +5V on its top left pin, the 74LS283 too.':'Most chips have GND on the bottom right pin and +5V on the top left pin. U5 and U6 (74LS83) are different: +5V is pin 5 and GND is pin 12.',test:'Plug in and measure 5V between the two power pins of each chip. Nothing may get hot. If a chip heats up, unplug at once: it is probably in backwards.'},
+ {t:'Clock, buttons',place:['SW1','SW2'],sig:['SW1.2','SW2.2',...p('U15',1,3)],test:'U15 pin 2 must be LOW, and go HIGH only while SW1 is held. U15 pin 4 does the same for SW2. U15 pin 6 is the clock: a meter shows a value somewhere between 0.5V and 3V. If it stays near 0V or above 3V, the clock is not running: check C18, then try 330Ω for R20.'},
+ dieStep(1,'A','U1','U2',2),dieStep(2,'B','U3','U4',4),
+ {t:'Add the dice',con:['U5','U6'],sig:[...sigs('U5'),...p('U11',1,2,3),...p('U9',8,9,10),...sigs('U6')],test:'Roll both dice and set the same dice in “Check a pin”. Compare the four S outputs of U5 and U9 pin 8 with your meter.'},
+ {t:'Displays',con:['U7','U8'],place:['DS1','DS2'],sig:[...sigs('U7'),...sigs('U8'),...Object.keys(DISP).flatMap(d=>p(d,1,2,4,6,7,9,10))],intro:'The displays must be common cathode. No resistors here: the 74LS48 limits the current itself.',test:'The display must equal the two dice added, always with two digits: 07, 11. A 6 without its top bar and a 9 without its bottom bar are normal for the 74LS48.'},
+ {t:'Win and lose',place:['D37','D38'],sig:[...p('U9',11,12,13),...p('U12',1,2,3),...p('U10',1,2,3,4,5,6),...p('U11',4,5,6),...p('U14',1,2,3,4),...p('U13',8,9,10,11,12,13),'preD37','preD38'],test:'Green WIN lights on a total of 7 or 11. Red LOSE lights on 2, 3 or 12. Neither lights on any other total.'},
+ {t:'Double',place:['D39'],sig:[...p('U12',4,5,6,8,9,10,11,12,13),...p('U11',8,9,10,11,12,13),...p('U14',5,6),'preD39'],test:'Yellow DOUBLE lights only when both dice show the same number.'},
+ {t:'Unused inputs',tie:TIE,intro:'A 74LS input with nothing on it floats to HIGH and picks up noise. Tie each spare input to GND. Spare outputs stay empty.',test:'Final check: roll until you have seen a 7, an 11, a double and a total under 10. The dots, the number and the lamps must agree every time. Just after power-on the dice may show anything, so roll both once.'}];
+const X=c=>22+c*12,RY={j:50,i:62,h:74,g:86,f:98,e:134,d:146,c:158,b:170,a:182},BH=256;
+const by=b=>(b-1)*BH+4;
+const railY={'t+':14,'t-':26,'b+':206,'b-':218};
+const pos=h=>({x:X(h.c),y:by(h.b)+(h.rail?railY[h.s+h.rail]:RY[h.row])});
+const rail=(b,s,r,c)=>({b,s,rail:r,c});
+const shortHole=h=>h.rail?`B${h.b} ${h.s==='t'?'top':'bottom'} ${h.rail==='+'?'+':'−'} rail`:`B${h.b} ${h.row}${h.c}`;
+function take(t){const n=T[t];if(!n.free.length)throw Error('No free hole at '+t);return{b:n.b,c:n.c,s:n.s,row:n.free.shift(),t}}
+const ITEMS=[];
+const add=(st,o)=>{o.st=st;o.i=ITEMS.length;if(ALT&&/U[56]\b/.test(o.id))o.id='283 '+o.id;ITEMS.push(o);return o};
+const railOf=(t,net)=>{const n=T[t];return rail(n.b,n.s,net===V?'+':'-',n.c)};
+const toRail=(st,t,net)=>add(st,{id:`${t}>${net}`,k:'wire',net,a:railOf(t,net),z:take(t),zt:t});
+const part=(st,id,val,kind,a,z,net,why)=>add(st,{id,k:'part',val,kind,a:typeof a==='string'?take(a):a,z:typeof z==='string'?take(z):z,at:typeof a==='string'?a:null,zt:typeof z==='string'?z:null,net,why});
+const onNet={};
+const isOut=t=>!!(T[t].pin&&C[T[t].ref]&&C[T[t].ref].t.o.includes(T[t].pin));
+/* Join every pin of a signal with the shortest hops, never more wires than a column has holes. */
+function join(st,list){for(const n of new Set(list.map(t=>T[t].net))){const on=onNet[n]||=[];let todo=list.filter(t=>T[t].net===n&&!on.includes(t));
+  if(!on.length){const r=todo.find(isOut)||todo[0];on.push(r);todo=todo.filter(t=>t!==r)}
+  while(todo.length){let best;for(const z of todo)for(const a of on){const full=T[a].free.length;if(full<1)continue;
+    const A=T[a],Z=T[z],d=Math.abs(A.c-Z.c)+Math.abs(A.b-Z.b)*24+(A.s!==Z.s?3:0)+(full<2?60:0);if(!best||d<best.d)best={a,z,d}}
+   if(!best)throw Error('Net full '+n);
+   add(st,{id:`${best.a}>${best.z}`,k:'wire',net:n,a:take(best.a),z:take(best.z),at:best.a,zt:best.z});on.push(best.z);todo=todo.filter(t=>t!==best.z)}}}
+const pw=(r,w)=>r+'-'+Object.keys(C[r].t.f).find(i=>C[r].t.f[i]===w);
+STAGES.forEach((S,st)=>{
+ if(!st){
+  add(st,{id:'psu+',k:'wire',net:V,a:{psu:'+'},z:rail(1,'t','+',22)});add(st,{id:'psu-',k:'wire',net:G,a:{psu:'-'},z:rail(1,'t','-',23)});
+  for(let b=1;b<=4;b++){const c=[0,10,10,57,37][b];add(st,{id:`rail${b}+`,k:'wire',net:V,a:rail(b,'t','+',c),z:rail(b,'b','+',c)});add(st,{id:`rail${b}-`,k:'wire',net:G,a:rail(b,'t','-',c+1),z:rail(b,'b','-',c+1)});
+   if(b<4){add(st,{id:`link${b}+`,k:'wire',net:V,a:rail(b,'b','+',1),z:rail(b+1,'t','+',1)});add(st,{id:`link${b}-`,k:'wire',net:G,a:rail(b,'b','-',2),z:rail(b+1,'t','-',2)})}}
+  part(st,'C100u','100µF capacitor','cap',rail(1,'t','+',25),rail(1,'t','-',26),V,'Long leg goes in the red rail, striped side in the blue rail. Backwards can make it burst.');return}
+ for(const r of S.chips||[]){const h=C[r],n=h.t.n;add(st,{id:'place '+r,k:'place',ref:r});toRail(st,pw(r,'VCC'),V);toRail(st,pw(r,'GND'),G);
+  const v=T[pw(r,'VCC')],cx=v.s==='t'?h.c+2:h.c+n/2-2;part(st,'C'+r.slice(1),`C${r.slice(1)} 100nF capacitor`,'cap',rail(h.b,v.s,'+',cx),rail(h.b,v.s,'-',cx+1),V,`Keeps ${r} steady. Put it as close to ${r} as you can. Either way round is fine.`)}
+ for(const r of S.con||[])C[r].nets.forEach((x,i)=>{const t=r+'-'+(i+1),f=C[r].t.f[i+1];if((x===V||x===G)&&f!=='VCC'&&f!=='GND')toRail(st,t,x)});
+ for(const d of S.dio||[]){const o=DIO[d];add(st,{id:d,k:'part',val:d+' diode (1N4148)',kind:'diode',a:{b:o.b,c:o.c,s:'t',row:'f'},z:{b:o.b,c:o.c,s:'b',row:'e'},at:d+'.K',zt:d+'.A',net:o.net,why:'Stripe on the top side, towards the column numbers at the top. If it is backwards, the dot stays dark for that number.'})}
+ for(const r of S.place||[]){add(st,{id:'place '+r,k:'place',ref:r});
+  if(LED[r]){const l=LED[r];if(l.res){part(st,l.r,l.r+' 330Ω resistor','res','pre'+r,r+'.A',l.net,'Limits the LED current.');toRail(st,r+'.K',G)}
+   else part(st,l.r,l.r+' 2.2kΩ resistor','res',railOf(r+'.A',V),r+'.A',r+' +','Feeds this LED from +5V. Use 2.2k on the real board, not the 330Ω from Proteus, so the decoder is not overloaded.')}
+  if(DISP[r]){toRail(st,r+'-3',G);toRail(st,r+'-8',G)}
+  if(BTN[r]){const b=BTN[r];toRail(st,r+'.1',G);part(st,b.r,b.r+' 10kΩ resistor','res',railOf(b.u,V),b.u,b.net,'Holds the input HIGH while the button is not pressed.');part(st,b.cp,b.cp+' 100nF capacitor','cap',b.u,railOf(b.u,G),b.net,'Smooths out button bounce. Either way round is fine.')}}
+ if(st===2){part(st,'R20','R20 1kΩ resistor','res','U15-6','U15-5','OSC','Sets the clock speed. These holes are side by side, so stand the resistor upright.');part(st,'C18','C18 100nF capacitor','cap','U15-5',railOf('U15-5',G),'OSC','The clock capacitor. Either way round is fine.')}
+ if(S.sig)join(st,S.sig);
+ for(const t of S.tie||[])toRail(st,t,G)});
+
+/* ============ 4. LOGIC: what every signal should be ============ */
+const SEG=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','cdefg','abc','abcdefg','abcfg'];
+function levels(d1,d2){const L={[V]:1,[G]:0,CLK:'P',OSC:'A',BTN1:1,BTN2:1};
+ [0,1,2].forEach(i=>{L['a'+i]=d1>>i&1;L['b'+i]=d2>>i&1});
+ for(let go=0;go<14;go++)for(const h of CHIPS){const pin=f=>h.nets[Object.keys(h.t.f).find(i=>h.t.f[i]===f)-1],at=f=>L[pin(f)],put=(f,x)=>{if(pin(f))L[pin(f)]=x},ok=a=>a.every(x=>x===0||x===1);
+  if(h.t.g)for(const g of h.t.g){const n=h.nets[g[g.length-1]-1],a=g.slice(0,-1).map(i=>L[h.nets[i-1]]);if(n&&ok(a))L[n]=+h.t.fn(...a)}
+  else if(h.type===ADD){const a=[1,2,3,4].map(i=>at('A'+i)),b=[1,2,3,4].map(i=>at('B'+i));if(ok([...a,...b])){const s=a.reduce((x,y,i)=>x+(y<<i),0)+b.reduce((x,y,i)=>x+(y<<i),0)+at('C0');[1,2,3,4].forEach(i=>put('S'+i,s>>(i-1)&1))}}
+  else if(h.type==='74LS138'){const n=at('A')+2*at('B')+4*at('C');for(let y=0;y<8;y++)put('Y'+y,+(y!==n))}
+  else if(h.type==='74LS48'){const q=['A','B','C','D'].map(at);if(ok(q)){const n=q[0]+2*q[1]+4*q[2]+8*q[3];for(const s of 'abcdefg')put('Q'+s.toUpperCase(),+(SEG[n]||'').includes(s))}}}
+ for(const n in MX)L[n]=Math.min(...MX[n].map(d=>L[T[DIO[d].pin].net]));
+ return L}
+const lv=x=>x===1?'<span class="H">HIGH</span>':x===0?'<span class="L">LOW</span>':`<b>${x==='P'?'pulsing':x==='A'?'analog':'not used'}</b>`;
+const volts=(n,v)=>v==='P'?'a meter shows something in between':v==='A'?'roughly 0.8V to 1.7V while the clock runs':MX[n]?(v?'above 2.5V, dots off':'about 1V, dots lit (the diode adds about 0.6V)'):/^DS\d_/.test(n)?(v?'about 1.7V to 2.1V, because the lit segment holds it down':'below 0.5V'):v?'above 2.4V':'below 0.5V';
+const DRV={};for(const t in T)if(isOut(t)&&T[t].net)DRV[T[t].net]=t;
+function inputsOf(t){const h=C[T[t].ref],o=T[t].pin,f=a=>a.map(x=>h.ref+'-'+Object.keys(h.t.f).find(i=>h.t.f[i]===x));
+ if(h.t.g)return h.t.g.find(g=>g[g.length-1]===o).slice(0,-1).map(i=>h.ref+'-'+i);
+ if(h.type===ADD){const n=+h.t.f[o][1];return f(['C0',...[1,2,3,4].slice(0,n).flatMap(i=>['A'+i,'B'+i])])}
+ return h.type==='74LS48'?f(['A','B','C','D','LT','RBI']):h.type==='74LS138'?f(['A','B','C','E1','E2','E3']):[]}
+
+/* ============ 6. STATE ============ */
+let S=Object.assign({done:{},st:0,cur:0,d1:3,d2:4,ref:'U1',pin:0,out:'WIN',path:[],adder:'83'},saved);
+if(!S.done||typeof S.done!=='object')S.done={};if(!C[S.ref])S.ref='U1';if(!ITEMS[S.cur])S.cur=0;if(!STAGES[S.st])S.st=0;if(!T[S.ref+'-'+S.pin])S.pin=0;
+for(const d of ['d1','d2'])if(!(S[d]>=1&&S[d]<=6))S[d]=3;if(!Array.isArray(S.path))S.path=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),el=document.getElementById.bind(document);
+let view='build',asking=false,toPin=false;
+const items=()=>ITEMS,curI=()=>S.cur,setCur=i=>{S.cur=i;S.st=ITEMS[i].st};
+
+/* ============ 7. DRAWING ============ */
+const mono='font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif"';
+function boardsSvg(){let o='';
+ for(let b=1;b<=4;b++){const y=by(b);
+  o+=`<g transform="translate(0 ${y})"><rect x="4" y="4" width="792" height="232" rx="7" fill="#0003"/><rect x="0" y="0" width="792" height="232" rx="7" fill="#f6f5f0"/><rect x="10" y="110" width="772" height="12" fill="#dcdad2"/>`;
+  for(const [k,yy] of Object.entries(railY)){const pl=k[1]==='+';o+=`<rect x="28" y="${yy+(pl?-8:7)}" width="756" height="1.6" fill="${pl?'#d8261c':'#1b62b5'}"/><rect x="28" y="${yy-6}" width="756" height="12" fill="url(#hp)"/><text x="10" y="${yy+5}" font-size="14" font-weight="700" fill="${pl?'#d8261c':'#1b62b5'}">${pl?'+':'−'}</text>`}
+  o+=`<rect x="28" y="44" width="756" height="60" fill="url(#hp2)"/><rect x="28" y="128" width="756" height="60" fill="url(#hp3)"/>`;
+  for(let c=1;c<=63;c++)if(c===1||c%5===0)o+=`<text x="${X(c)}" y="42" font-size="7.5" text-anchor="middle" fill="#6b6a64">${c}</text><text x="${X(c)}" y="197" font-size="7.5" text-anchor="middle" fill="#6b6a64">${c}</text>`;
+  for(const r in RY)o+=`<text x="15" y="${RY[r]+3}" font-size="9" fill="#6b6a64">${r}</text>`;
+  o+=`<text x="2" y="-6" font-size="14" font-weight="700" fill="#fff">Board ${b}: ${BN[b]}</text></g>`}
+ for(const b of [1,2])o+=`<rect x="${X(32)-11}" y="${by(b)+60}" width="${14*12+22}" height="112" rx="14" fill="none" stroke="#b9b6aa" stroke-width="2"/>`;
+ for(const k in COLS){const q=COLS[k];o+=`<rect data-col="${k}" x="${X(q.c)-5.5}" y="${by(q.b)+44}" width="11" height="60" rx="4" fill="${WC[color(q.net)]}" fill-opacity=".28" stroke="${WC[color(q.net)]}" stroke-width="1"/>`}
+ for(const k in BTN){const b=BTN[k],x=X(b.c),y=by(1);o+=`<g><rect x="${x-9}" y="${y+98}" width="42" height="36" rx="3" fill="#30353b"/><circle cx="${x+12}" cy="${y+116}" r="10.5" fill="#d8261c"/><text x="${x+12}" y="${y+119}" font-size="6.6" font-weight="700" text-anchor="middle" fill="#fff">${k}</text></g>`}
+ for(const d in DISP){const x=X(DISP[d].c),y=by(3);o+=`<rect x="${x-10}" y="${y+78}" width="68" height="88" rx="2" fill="#23272c"/><g transform="translate(${x+6} ${y+92})" id="dg-${d}"></g>`}
+ for(const h of CHIPS){const x=X(h.c),y=by(h.b),w=(h.t.n/2-1)*12+14;let q='';
+  for(let i=1;i<=h.t.n;i++){const t=T[h.ref+'-'+i],px=X(t.c),b=t.s==='b';q+=`<rect x="${px-2}" y="${y+(b?128:94)}" width="4" height="10" fill="#b4bac0"/><text x="${px}" y="${y+(b?126:110)}" font-size="5.6" fill="#cfd5da" text-anchor="middle">${i}</text>`}
+  o+=`<g data-chip="${h.ref}">${q.replace(/<text.*?<\/text>/g,'')}<rect x="${x-7}" y="${y+102}" width="${w}" height="28" rx="2" fill="#1b1e22"/><path d="M${x-7} ${y+112}a4 4 0 0 1 0 8z" fill="#f6f5f0" opacity=".5"/>${q.replace(/<rect.*?\/>/g,'')}<text x="${x-7+w/2}" y="${y+119}" font-size="7.6" text-anchor="middle" fill="#fff">${h.ref} ${h.type}</text></g>`}
+ for(const k in LED){const a=pos(T[k+'.A']),z=pos(T[k+'.K']),x=(a.x+z.x)/2,y=(a.y+z.y)/2;o+=`<circle data-led="${k}" cx="${x}" cy="${y}" r="10" fill="${LED[k].col}" stroke="#0004"/><text x="${a.x+(LED[k].k==='x'?0:-5)}" y="${a.y+(LED[k].k==='x'?9:3)}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0008" stroke-width=".4">+</text>`}
+ return o}
+const DEFS=`<defs><pattern id="hp" x="28" y="0" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern><pattern id="hp2" x="28" y="44" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern><pattern id="hp3" x="28" y="128" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" fill="#8d8b83"/></pattern></defs>`;
+const at=h=>h.psu?{x:X(h.psu==='+'?14:15),y:-16}:pos(h);
+function wirePath(a,z){const dx=z.x-a.x,dy=z.y-a.y,l=Math.hypot(dx,dy)||1,k=Math.min(26,l*.16),m=(a.x+z.x)/2-dy/l*k,n=(a.y+z.y)/2+dx/l*k;return`M${a.x} ${a.y}Q${m} ${n} ${z.x} ${z.y}`}
+function drawItem(o,hot){if(o.k==='place'){if(!hot)return'';const b=boxOf(o.ref);return`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}
+ const a=at(o.a),z=at(o.z),c=WC[color(o.net)];let g='';
+ if(o.k==='wire')g=`<path d="${wirePath(a,z)}" fill="none" stroke="#fff" stroke-width="${hot?6.5:4}" stroke-linecap="round" opacity="${hot?1:.55}"/><path d="${wirePath(a,z)}" fill="none" stroke="${c}" stroke-width="${hot?4:2.4}" stroke-linecap="round"/>`;
+ else{const mx=(a.x+z.x)/2,my=(a.y+z.y)/2,an=Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI,r=o.kind==='res',big=Math.hypot(z.x-a.x,z.y-a.y)>26;
+  g=`<path d="M${a.x} ${a.y}L${z.x} ${z.y}" stroke="${hot?'#fff':'#0000'}" stroke-width="5"/><path d="M${a.x} ${a.y}L${z.x} ${z.y}" stroke="#70777e" stroke-width="1.8"/><g transform="translate(${mx} ${my}) rotate(${an})">${o.kind==='diode'?`<rect x="-9" y="-3.6" width="18" height="7.2" rx="2" fill="#c8541b" stroke="#0006" stroke-width=".6"/><rect x="-7.5" y="-3.6" width="3.4" height="7.2" fill="#111"/>`:r?`<rect x="${big?-10:-5}" y="-3.6" width="${big?20:10}" height="7.2" rx="3" fill="#d9b98a" stroke="#0006" stroke-width=".6"/><path d="M${big?-5:-2} -3.4v6.8M0 -3.4v6.8M${big?5:2} -3.4v6.8" stroke="${o.val.includes('330')?'#e06a10':o.val.includes('2.2k')?'#c22a1c':'#3c2a12'}" stroke-width="1.6"/>`:`<circle r="${o.id==='C100u'?8:5}" fill="${o.id==='C100u'?'#26354a':'#e08a2a'}" stroke="#0006" stroke-width=".6"/>`}</g>`}
+ if(hot)for(const h of [a,z])g+=`<circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="#fff" stroke-width="5"/><circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="#ff2a1f" stroke-width="3"/><circle cx="${h.x}" cy="${h.y}" r="3" fill="${c}"/>`;
+ return g}
+function boxOf(r){if(C[r]){const h=C[r];return{x:X(h.c)-11,y:by(h.b)+88,w:(h.t.n/2-1)*12+22,h:56}}
+ if(DISP[r])return{x:X(DISP[r].c)-14,y:by(3)+74,w:76,h:96};if(BTN[r])return{x:X(BTN[r].c)-13,y:by(1)+92,w:50,h:48};
+ const a=pos(T[r+'.A']),z=pos(T[r+'.K']);return{x:(a.x+z.x)/2-14,y:(a.y+z.y)/2-14,w:28,h:28,y2:0}}
+const seg7=(lit,on='#ff3b2f',off='#3d2522')=>{const P={a:'M6 2h24l-4 5H10z',b:'M32 4v25l-5-3V9z',c:'M32 33v25l-5-5V36z',d:'M6 60h24l-4-5H10z',e:'M4 58V33l5 3v17z',f:'M4 29V4l5 5v17z',g:'M8 31l3-3h14l3 3-3 3H11z'};return Object.keys(P).map(s=>`<path d="${P[s]}" fill="${lit.includes(s)?on:off}"/>`).join('')};
+/* wires and parts on a signal, diodes and LED legs included */
+const touches=(o,n)=>o.k!=='place'&&(o.net===n||[o.at,o.zt].some(t=>t&&T[t].net===n));
+const litOf=(L,d)=>[...'abcdefg'].filter(s=>L[d+'_'+s]===1).join('');
+const PIP={1:'C',2:['TL','BR'],3:['TL','C','BR'],4:['TL','TR','BL','BR'],5:['TL','TR','BL','BR','C'],6:['TL','TR','BL','BR','ML','MR']},PP={TL:[10,10],TR:[30,10],ML:[10,20],C:[20,20],MR:[30,20],BL:[10,30],BR:[30,30]};
+const face=(set,on='currentColor',off='none')=>Object.keys(PP).map(k=>`<circle cx="${PP[k][0]}" cy="${PP[k][1]}" r="4.2" fill="${set.includes(k)?on:off}"/>`).join('');
+
+const viewAll='0 -24 796 1032';
+function renderMat(){const m=el('mat');
+ let w='',hot='',marks='',bar='<b>All four breadboards</b>',L=null;
+ const did=ITEMS.filter(o=>S.done[o.id]);
+ if(view==='build'){const cur=ITEMS[S.cur];w=did.filter(o=>o!==cur).map(o=>drawItem(o)).join('');hot=drawItem(cur,1);bar+=`<span>${did.length} of ${ITEMS.length} done</span>`}
+ else{L=levels(S.d1,S.d2);const n=view==='check'&&S.pin?T[S.ref+'-'+S.pin].net:view==='fix'&&S.path.length?S.path[S.path.length-1].net:null;
+  if(n&&n!==V&&n!==G)hot=ITEMS.filter(o=>touches(o,n)).map(o=>drawItem(o,1)).join('');
+  for(const k in COLS){const q=pos(T[k]),v=L[T[k].net];marks+=`<circle cx="${q.x}" cy="${q.y}" r="5" fill="${v?'#e0251b':'#1b62b5'}" stroke="#fff"/>`}
+  for(const k in DIO)for(const e of ['.K','.A']){const q=pos(T[k+e]);marks+=`<circle cx="${q.x}" cy="${q.y}" r="4" fill="${L[T[k+e].net]?'#e0251b':'#1b62b5'}" stroke="#fff"/>`}
+  for(const h of CHIPS)for(let i=1;i<=h.t.n;i++){const t=T[h.ref+'-'+i],v=L[t.net],q=pos(t),f=v===1?'#e0251b':v===0?'#1b62b5':v==='P'||v==='A'?'#e0a800':'#9a9a94';marks+=`<circle data-pin="${h.ref}-${i}" cx="${q.x}" cy="${q.y}" r="5" fill="${f}" stroke="#fff" stroke-width="1"><title>${h.ref} pin ${i}, ${t.net||'not used'}</title></circle>`}
+  if(view==='check'){const b=boxOf(S.ref);marks+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3"/>`;if(S.pin){const q=pos(T[S.ref+'-'+S.pin]);marks+=`<circle cx="${q.x}" cy="${q.y}" r="8" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}}
+  bar=`<b>Pins for a roll of ${S.d1} and ${S.d2}</b><span><span style="color:#ffb3ad">●</span> red HIGH&ensp;<span style="color:#9fd0ff">●</span> blue LOW&ensp;tap a pin</span>`}
+ m.innerHTML=`<div class="bar">${bar}</div><div class="scroller"><svg class="all" viewBox="${viewAll}" ${mono} role="img" aria-label="Drawing of the four breadboards with chips and wires">${DEFS}<g id="scene">${boardsSvg()}${w}${marks}<g class="hot">${hot}</g></g></svg></div>`;
+  const E=L||levels(S.d1,S.d2);for(const d in DISP){const g=el('dg-'+d);g.innerHTML=seg7(view==='build'?'':litOf(E,d))}
+ if(view!=='build')for(const c of m.querySelectorAll('[data-led]')){const k=c.dataset.led;c.setAttribute('opacity',isLit(k,E)?1:.22)}}
+
+/* Big pinout of one chip */
+function dip(r,{sel=0,L=null,flat=0}={}){const h=C[r],n=h.t.n,m=n/2,P=62,W=m*P+16,H=flat?190:224;let o='';
+ for(let i=1;i<=n;i++){const b=i<=m,x=8+P/2+(b?i-1:n-i)*P,net=h.nets[i-1],v=L?L[net]:undefined,y=b?(flat?126:142):(flat?64:82),on=sel===i,f=on?'#cf1f17':'#b4bac0',ink=flat?'#10151b':'var(--ink)';
+  const lab=net||'empty',ly=b?y+39:y-30,c=WC[color(net||'')];
+  o+=`<g data-pin="${r}-${i}" ${flat?'':'tabindex="0" role="button"'} aria-label="${r} pin ${i}, ${h.t.f[i]}, ${lab}"><rect x="${x-P/2+1}" y="${b?y-26:ly-18}" width="${P-2}" height="${b?76:88}" fill="transparent"/><rect x="${x-8}" y="${b?y:y-18}" width="16" height="18" fill="${f}"/>
+  <text x="${x}" y="${b?y+14:y-5}" font-size="12" font-weight="700" text-anchor="middle" fill="${on?'#fff':'#10151b'}">${i}</text><text x="${x}" y="${b?y-6:y+14}" font-size="${h.t.f[i].length>5?10:12}" text-anchor="middle" fill="#cfd5da">${h.t.f[i]}</text>
+  ${net?`<rect x="${x-26}" y="${ly-13}" width="52" height="4" rx="2" fill="${c}" ${b?'':`transform="translate(0 17)"`}/>`:''}<text x="${x}" y="${b?ly+6:ly}" font-size="${lab.length>6?11.5:13.5}" font-weight="${net?700:400}" text-anchor="middle" fill="${net?ink:'#808a94'}" ${lab.length>7?'textLength="58" lengthAdjust="spacingAndGlyphs"':''}>${lab}</text>
+  ${L&&net?`<text x="${x}" y="${b?ly+23:ly-17}" font-size="13" font-weight="700" text-anchor="middle" fill="${v===1?'var(--hi)':v===0?'var(--lo)':'var(--mute)'}">${v===1?'HIGH':v===0?'LOW':v==='P'?'pulses':'analog'}</text>`:''}</g>`}
+ const y0=flat?64:82,y1=flat?126:142;
+ return`<svg class="pin" style="${flat?'':`max-width:${W*1.35}px;min-width:${n===8?250:n*27}px`}" viewBox="0 0 ${W} ${H}" ${mono} role="group" aria-label="${r} pinout"><rect x="4" y="${y0}" width="${W-8}" height="${y1-y0}" rx="5" fill="#1b1e22"/><path d="M4 ${(y0+y1)/2-9}a9 9 0 0 1 0 18z" fill="#79818a"/><text x="${W/2}" y="${(y0+y1)/2+5}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">${r}  ${h.type}</text>${o}</svg>`}
+
+/* ============ 8. VIEWS ============ */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const termName=(h,t)=>h.psu?(h.psu==='+'?'5V supply, + lead':'5V supply, − lead'):t?T[t].name:h.rail==='+'?'+5V rail':'GND rail';
+const refName=r=>C[r]?`${r} (${C[r].type})`:LED[r]?`LED ${LED[r].name}`:DISP[r]?`${r} (${DISP[r].w} display)`:`${r} (die ${r.slice(2)} button)`;
+function title(o){if(o.k==='place')return`Put in ${refName(o.ref)}`;if(o.kind==='diode')return`Put in ${o.val}, stripe at the top`;const s=`${termName(o.a,o.at)} to ${termName(o.z,o.zt)}`;return o.k==='part'?`${o.val}: ${s}`:s}
+function holes(o){if(o.k==='place'){const r=o.ref;if(C[r])return`Board ${C[r].b}: pin 1 in e${C[r].c}, notch on the left`;if(LED[r])return`Board ${LED[r].b}: long leg ${T[r+'.A'].row}${T[r+'.A'].c}, short leg ${T[r+'.K'].row}${T[r+'.K'].c}`;if(DISP[r])return`Board 3: pin 1 in c${DISP[r].c}, pin 10 in g${DISP[r].c}`;return`Board 1: legs in e${BTN[r].c}, f${BTN[r].c}, e${BTN[r].c+2}, f${BTN[r].c+2}`}
+ return(o.a.psu?'supply':shortHole(o.a))+' → '+shortHole(o.z)}
+function loupe(h,vw=170,vh=120,box){let{x,y}=box?{x:box.x+box.w/2,y:box.y+box.h/2}:at(h);const cx=Math.min(Math.max(x-vw/2,-6),800-vw),cy=Math.max(y-vh/2+(box||h.psu?0:h.s==='t'?24:-24),-24);return`<svg viewBox="${cx} ${cy} ${vw} ${vh}" ${mono} aria-hidden="true"><use href="#scene"/></svg>`}
+const placeTip=r=>C[r]?`Notch (or dot) on the left. Pin 1 is bottom left. Count along the bottom to pin ${C[r].t.n/2}, then back along the top from the right.`:LED[r]?'The long leg is +. The flat edge of the LED marks the short leg.':DISP[r]?'Decimal point at the bottom right. It must be common cathode, such as the 5161AS. Check your display’s datasheet: if its pins differ, follow the segment letters, not the pin numbers.':'Sits across the middle gap. The wires use diagonally opposite corners, so it works either way round.';
+
+function buildView(){const list=ITEMS.filter(o=>o.st===S.st),i=S.cur,o=ITEMS[i],St=STAGES[S.st],place=o.k==='place',c=color(o.net||''),tot=ITEMS.filter(x=>S.done[x.id]).length;
+ const cnt=st=>{const l=ITEMS.filter(x=>x.st===st);return[l.filter(x=>S.done[x.id]).length,l.length]};
+ 
+ const card=`<div class="ends ${place?'one':''}">${place?`<figure>${loupe(0,255,105,boxOf(o.ref))}<figcaption><b>${esc(holes(o))}</b>${placeTip(o.ref)}</figcaption></figure>`:[[o.a,o.at],[o.z,o.zt]].map(([h,t],k)=>`<figure>${loupe(h)}<figcaption><b>${h.psu?'Supply '+(h.psu==='+'?'+':'−'):h.rail?(h.rail==='+'?'Red + rail':'Blue − rail'):h.row+h.c}</b>${esc(termName(h,t))}${t&&T[t].fn?` (${T[t].fn})`:''}${h.psu?'':`<br>Board ${h.b}${h.rail?', '+(h.s==='t'?'top':'bottom')+' edge':''}`}</figcaption></figure>`).join('')}</div>
+  ${place?'':`<p>${o.k==='wire'?`<span class="sw" style="background:${WC[c]}"></span> ${c[0].toUpperCase()+c.slice(1)} wire. <b>${esc(o.net)}</b>: ${esc(INFO[o.net]||'')}.`:esc(o.why)}</p>`}`;
+ return`<div class="row sp"><h3>${St.t}</h3><span class="mute">${tot} of ${ITEMS.length} done</span></div>
+ <div class="stages" role="group" aria-label="Steps">${STAGES.map((s,k)=>{const[a,b]=cnt(k);return`<button data-st="${k}" aria-pressed="${k===S.st}">${s.t}<br><span style="opacity:.75">${a}/${b}</span><i style="width:${a/b*100}%"></i></button>`}).join('')}</div>
+ <div class="card" aria-live="polite"><h2>${esc(title(o))}</h2>${card}
+ <div class="row acts"><button id="prev" ${i?'':'disabled'}>Back</button><button id="done" class="go">${S.done[o.id]?(i===ITEMS.length-1?'Already done':'Next'):'Done, next'}</button>${S.done[o.id]?'<button id="undo">Mark as not done</button>':`<button id="skip" ${i<ITEMS.length-1?'':'disabled'}>Skip</button>`}<span class="mute sm keys">Keys: <kbd>←</kbd> <kbd>→</kbd> move, <kbd>D</kbd> done</span></div></div>
+ <div class="card"><div class="row sp"><h3>${St.t}: ${list.length} things to do</h3><button id="allst">${list.every(x=>S.done[x.id])?'Untick':'Tick'} this whole step</button></div>${St.intro?`<p>${St.intro}</p>`:''}
+ <ul class="list">${list.map(x=>`<li class="${x===o?'cur ':''}${S.done[x.id]?'did':''}"><label><input type="checkbox" data-tick="${x.i}" ${S.done[x.id]?'checked':''} aria-label="Done: ${esc(title(x))}"></label><button data-go="${x.i}"><span>${esc(title(x))}</span><span>${esc(holes(x))}</span></button></li>`).join('')}</ul></div>
+ <div class="test"><h3>Test before you go on</h3><p>${St.test}</p></div>
+ <div class="row">${asking?'<b>Clear every tick?</b><button id="wipe" class="go">Yes, clear</button><button id="nowipe">Keep them</button>':'<button id="ask">Clear all ticks</button>'}</div>`}
+
+const dicePick=()=>[1,2].map(d=>`<div><b>Die ${d}</b><div class="dice">${[1,2,3,4,5,6].map(n=>`<button data-die="${d}" data-n="${n}" aria-pressed="${S['d'+d]===n}" aria-label="Die ${d} shows ${n}"><svg viewBox="0 0 40 40">${face([].concat(PIP[n]))}</svg></button>`).join('')}</div></div>`).join('');
+function outputs(L){const ds=d=>Object.keys(LED).filter(k=>!LED[k].res&&LED[k].b===d&&isLit(k,L)).map(k=>LED[k].p);
+ return`<div class="out" aria-label="What you should see">${[1,2].map(d=>`<div><svg viewBox="0 0 40 40">${face(ds(d),'#ff3b2f','#2c3238')}</svg>Die ${d}</div>`).join('')}<div><svg viewBox="0 0 80 62">${seg7(litOf(L,'DS1'))}<g transform="translate(42 0)">${seg7(litOf(L,'DS2'))}</g></svg>Sum</div>${[['WIN','#2bd566'],['LOSE','#ff3b2f'],['DOUBLE','#ffd630']].map(([n,c])=>`<div><div class="lamp" style="${L[n]?`background:${c}`:''}"></div>${n} ${L[n]?'on':'off'}</div>`).join('')}</div>`}
+const TESTS=[[1,1],[1,2],[2,2],[3,4],[4,5],[4,6],[5,6],[6,6]];
+function netLinks(n){const l=ITEMS.filter(o=>touches(o,n));return l.map(o=>`<li><button class="link" data-jump="${o.i}">${esc(title(o))}</button> <span class="mute sm">${esc(holes(o))}</span></li>`).join('')}
+function checkView(){const L=levels(S.d1,S.d2),h=C[S.ref];let d='';
+ if(S.pin){const t=S.ref+'-'+S.pin,n=T[t].net,v=L[n],mates=Object.keys(T).filter(k=>k!==t&&T[k].net===n);
+  d=`<div class="card" id="pinfo"><h2>${S.ref} pin ${S.pin}: ${n?esc(n):'leave empty'}</h2>${n?`<p>${esc(INFO[n]||'')}. Expect ${lv(v)}${n===V?', 5V':n===G?', 0V':', '+volts(n,v)}. ${isOut(t)?'This pin is the output that drives the signal.':DRV[n]?`The signal comes from <button class="link" data-pin="${DRV[n]}">${T[DRV[n]].name}</button>.`:''}</p>`:'<p>Nothing connects here.</p>'}
+  ${n&&n!==V&&n!==G?`<h3>Same signal, must all be joined</h3><div class="row">${mates.filter(m=>!T[m].ref.startsWith('pre')).map(m=>C[T[m].ref]?`<button data-pin="${m}">${T[m].name}</button>`:`<span>${esc(T[m].name)}</span>`).join('')||'<span>No other chip pin.</span>'}</div>${netLinks(n)?`<h3>Wires and parts on it</h3><ul>${netLinks(n)}</ul>`:''}`:n?`<p>One wire: ${ITEMS.filter(o=>o.zt===t).map(o=>`<button class="link" data-jump="${o.i}">${esc(title(o))}</button> <span class="mute">${esc(holes(o))}</span>`).join('')}</p>`:''}</div>`}
+ return`<div class="card"><h2>What every pin should read</h2><p>Set the dice you see on the board, with both buttons released. Then measure a pin against GND and compare.</p><div class="row" style="gap:16px 28px">${dicePick()}</div>${outputs(L)}<div class="row"><span>Good rolls to test:</span>${TESTS.map(([a,b])=>`<button data-roll="${a}${b}">${a}+${b}</button>`).join('')}</div></div>
+ <div class="card"><div class="row"><label for="ref"><b>Chip</b></label><select id="ref">${CHIPS.map(c=>`<option value="${c.ref}" ${c.ref===S.ref?'selected':''}>${c.ref}, ${c.type}: ${c.role}</option>`).join('')}</select></div><p class="mute">${h.t.job[0].toUpperCase()+h.t.job.slice(1)}, board ${h.b}, pin 1 in hole e${h.c}. Notch on the left. Tap a pin.</p><div class="scroll">${dip(S.ref,{sel:S.pin,L})}</div></div>${d}
+ <div class="note"><p><b>About 1.0 to 1.7V on an input</b> means nothing is driving it: a wire is missing or loose. <b>An output between 0.8V and 2V</b> usually means two outputs are joined by mistake.</p></div>`}
+
+const OUTS=[['WIN','Green WIN lamp'],['LOSE','Red LOSE lamp'],['DOUBLE','Yellow DOUBLE lamp'],...[1,2].flatMap(d=>{const x='AB'[d-1];return[[x+'_CEN',`Die ${d}: center dot`],[x+'_TLBR',`Die ${d}: top-left and bottom-right`],[x+'_TRBL',`Die ${d}: top-right and bottom-left`],[x+'_Y6',`Die ${d}: the two middle dots`]]}),...['DS2','DS1'].flatMap(d=>[...'abcdefg'].map(s=>[d+'_'+s,`${d} (${DISP[d].w}): segment ${s}`]))];
+if(!OUTS.some(o=>o[0]===S.out))S.out='WIN';S.path=S.path.filter(x=>x&&(DRV[x.net]||MX[x.net]));
+const SYM=[
+ ['Nothing lights at all',['5V between the red and blue rail on every board, at both ends. Rails are often split in the middle.','Every chip has its notch on the left.',ALT?'74LS283 power is pins 16 and 8.':'74LS83 power is pins 5 and 12, not the corner pins.','A chip that gets hot is in backwards or has an output shorted. Unplug at once.']],
+ ['A die never changes',['The clock: U15 pin 6 must reach pin 2 of U1 and U3.','U15 pin 2 (die 1) or pin 4 (die 2) goes HIGH while the button is held.','That RUN wire reaches both pin 7 and pin 10 of the counter.','Pin 1 of the counter is on +5V.']],
+ ['A die never stops spinning',['R15 or R16 (10k to +5V) is missing, so U15 sees the button as pressed.','The button is shorted, or the GND wire is on the wrong leg.','Pins 7 and 10 of the counter are not joined to U15.']],
+ ['A die shows nothing on some rolls, or goes past 6',['Counter pin 9 goes to U13: pin 3 for die 1, pin 6 for die 2.','U9 gets the 2s and 4s bits: pins 1 and 2 for die 1, pins 4 and 5 for die 2.','Counter pin 3 is on +5V and pins 4, 5 and 6 are on GND, so it restarts at 1.']],
+ ['One dot is wrong',['That LED is the right way round: long leg to its 2.2k resistor.','The stripe of each of its diodes points to the decoder (U2 or U4).','The dot is right for some numbers but not others: the diode for that number is the one to check.']],
+ ['The dots are right but the total is wrong',['Compare U5 in “Check a pin”. The adder pins are not in order.','TENS (U9 pin 8) reaches both B2 and B3 of U6, and pin 7 of U8.','C0 of U5 and U6 is on GND.']],
+ ['The digits show strange shapes',['Swapped segment wires. Compare your display’s own pinout with the Displays step.','The display is common anode. This circuit needs common cathode.','The chips are 74LS47 by mistake. They must be 74LS48.','Pins 3 and 5 of U7 and U8 are on +5V. Pin 4 is empty.']],
+ ['It flickers or changes by itself',['Every chip has its 100nF capacitor.','All 10 spare inputs are tied to GND.','The supply can give 1A and stays at 5V.']]];
+function fixView(){const L=levels(S.d1,S.d2);if(!S.path.length||S.path[0].net!==S.out)S.path=[{net:S.out}];
+ const last=S.path[S.path.length-1],n=last.net,v=L[n],m=MX[n],t=m?null:DRV[n],h=t&&C[T[t].ref],nm=m?`the plain end of ${m[0]}`:T[t].name,from=last.pin&&last.pin!==t?last.pin:null,cnt=h&&h.type==='74LS161',dice=m||/_Y6$/.test(n);
+ const row=(i,x,net,btn)=>`<div><span><b>${x}</b>, ${esc(net)}</span><span class="row">${lv(L[net])} ${net===V||net===G?'<span class="mute sm">straight to the rail</span>':`<button data-wrong="${i}">This one is wrong</button>`}</span></div>`;
+ return`<div class="card"><h2>Follow the fault back to one wire</h2><p>Release both buttons and set the dice. If the dots themselves are wrong, read the number from the counter pins instead: pin 14 counts 1, pin 13 counts 2, pin 12 counts 4. Then pick what looks wrong.</p><div class="row" style="gap:16px 28px">${dicePick()}</div>${outputs(L)}<div class="row"><label for="out"><b>What is wrong?</b></label><select id="out">${OUTS.map(([k,x])=>`<option value="${k}" ${k===S.out?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <div class="card"><div class="trail">${S.path.map((x,i)=>i===S.path.length-1?`<button class="go" aria-current="step">${esc(x.net)}</button>`:`<button data-trail="${i}">${esc(x.net)}</button><span style="align-self:center">←</span>`).join('')}</div>
+ <h2>Measure ${nm}: it should be ${v?'HIGH':'LOW'}</h2><p>${esc(n)}: ${esc(INFO[n]||'')}. Expect ${volts(n,v)}.${dice&&S.path.length===1?' A LOW here lights the dots.':''}</p>
+ ${from?`<p class="note">If ${nm} is right but <b>${T[from].name}</b> is wrong, the chips are fine and the wire between them is bad. Check these:</p><ul>${netLinks(n)}</ul>`:S.path.length===1?`<p class="note">If ${nm} is right, the fault is after it: the LED or display, its resistor, or one of these:</p><ul>${netLinks(n)}</ul>`:''}
+ ${m?`<h3>If it is wrong, measure the stripe end of its diodes</h3><div class="meas">${m.map(d=>row(d+'.K',`${d} stripe end`,T[d+'.K'].net)).join('')}</div><p>All of these right but the plain end wrong? ${v?'A diode is shorted, or a wire touches it.':'The diode with the LOW stripe is backwards or broken.'}</p>`:
+ cnt?`<h3>${T[t].name} is a counter output, so the trail ends here</h3><p>Check on ${h.ref}: pins 1, 3 and 16 are +5V. Pins 4, 5, 6 and 8 are GND. Pin 2 is the clock. Pins 7 and 10 both go to U15 pin ${h.ref==='U1'?2:4}, and pin 9 to U13 pin ${h.ref==='U1'?3:6}. If all are right and it still counts wrong, swap the chip.</p>`:
+ `<h3>If ${T[t].name} is wrong, measure its inputs</h3><div class="meas">${inputsOf(t).map(i=>row(i,`${T[i].name} (${T[i].fn})`,T[i].net)).join('')}</div>
+ <p>All inputs right but the output wrong? Check ${h.ref} power (pin ${T[pw(h.ref,'VCC')].pin} is +5V, pin ${T[pw(h.ref,'GND')].pin} is GND). Then pull its output wire: if the output becomes right, something on that wire is holding it. If not, swap the chip.</p>`}</div>
+ <div class="card"><h3>Or start from what you see</h3><div>${SYM.map(([q,a])=>`<details><summary>${q}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}</div></div>`}
+
+const wires=ITEMS.filter(o=>o.k==='wire').length,cntP=x=>ITEMS.filter(o=>o.k==='part'&&o.val.includes(x)).length;
+const nCh=ty=>CHIPS.filter(c=>c.type===ty),uses={'74LS161':'counter','74LS138':'decoder',[ADD]:'adder','74LS48':'display driver','74LS08':'AND','74LS32':'OR','74LS86':'XOR','74LS00':'NAND','74LS04':'NOT','74LS14':'Schmitt NOT'};
+const PARTS=[...Object.keys(uses).map(k=>[k+' '+uses[k],nCh(k).length,nCh(k).map(c=>c.ref).join(', ')]),['7-segment display, common cathode (5161AS)',2,'DS1 tens, DS2 units'],['Red LED',15,'14 dots and LOSE'],['Green LED',1,'WIN'],['Yellow LED',1,'DOUBLE'],['1N4148 diode',cntP('1N4148'),'D1 to D22'],['2.2kΩ resistor',cntP('2.2k'),'One per dice LED, R1 to R14'],['330Ω resistor',cntP('330'),'R17, R18, R19'],['10kΩ resistor',cntP('10k'),'R15, R16'],['1kΩ resistor',cntP(' 1kΩ'),'R20, clock'],['100nF capacitor (104)',cntP('100nF'),'C1 to C15 at the chips, C16 to C18'],['100µF capacitor',cntP('100µF'),'Across the supply'],['Push button, 4 legs',2,'SW1, SW2'],['Breadboard, 830 holes',4,'63 columns each'],['Jumper wires',wires,'Red, black, yellow, blue, green, orange, purple'],['Regulated 5V supply, 1A',1,'Never above 5.25V']];
+function partsView(){return`<div class="card"><h2>${CHIPS.length} chips, ${wires} wires, ${ITEMS.filter(o=>o.k==='part').length} small parts</h2><div class="scroll"><table><thead><tr><th>Part</th><th>Need</th><th>Used for</th></tr></thead><tbody>${PARTS.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Which adder did you buy?</h3><p>The 74LS283 does the same job as the 74LS83 but its pins are different. Choose yours and every page changes to match. Ticks on U5 and U6 start again.</p><div><div class="seg" role="group" aria-label="Adder chip"><button id="ad83" data-adder="83" aria-pressed="${!ALT}">74LS83</button><button id="ad283" data-adder="283" aria-pressed="${ALT}">74LS283</button></div></div></div>
+ <div class="card"><h3>Power pins</h3><table><thead><tr><th>Chip</th><th>+5V</th><th>GND</th></tr></thead><tbody>${[...new Set(CHIPS.map(c=>c.type))].map(k=>{const f=x=>Object.keys(TYPES[k].f).find(i=>TYPES[k].f[i]===x);return`<tr><td>${k}</td><td class="H">pin ${f('VCC')}</td><td class="L">pin ${f('GND')}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="note"><h3>How this matches your files</h3><p>The wiring and the part numbers (U1, R1, D1) are from Dice_Wiring_Guide.pdf. The PDF lists every pin that belongs together. This site turns that into single wires that hop from pin to pin, so no breadboard column needs more wires than it has holes.</p><p>The matching Logisim file is dice_game_74138_7447.circ. It plays the same game with the same counters, decoders and diode matrix, but its small logic gates are arranged differently. For wiring, follow this site or the PDF, not the gates in that file.</p><p>Do not buy 74LS47 instead of 74LS48, and do not mix in 74HC chips.</p></div>`}
+
+function render(keep){save();const y=scrollY;
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const f=document.activeElement&&document.activeElement.id;renderMat();el('panel').innerHTML={build:buildView,check:checkView,fix:fixView,parts:partsView}[view]();
+ if(f&&el(f)&&f!=='q')el(f).focus({preventScroll:true});
+ const sc=$('.scroller');if(sc&&view==='build'){const o=ITEMS[S.cur],q=o.z?at(o.z):boxOf(o.ref);sc.scrollLeft=q.x/800*sc.scrollWidth-sc.clientWidth/2}
+ const sb=$('.stages [aria-pressed=true]');if(sb)sb.parentNode.scrollLeft=sb.offsetLeft-sb.parentNode.offsetLeft-60;
+ scrollTo(0,keep===false?0:y);
+ if(toPin&&el('pinfo')&&(keep===false||matchMedia('(max-width:1000px)').matches))el('pinfo').scrollIntoView({block:'nearest'});toPin=false}
+function go(v){if(location.hash==='#'+v){view=v;render(false)}else location.hash=v}
+function route(){const v=location.hash.slice(1);view=['build','check','fix','parts'].includes(v)?v:'build';asking=false;render(false)}
+function step(d){const i=curI()+d;if(i>=0&&i<items().length){setCur(i);render()}}
+function markDone(){const a=items(),i=curI();S.done[a[i].id]=1;if(i<a.length-1)setCur(i+1);render()}
+const showPin=t=>{toPin=true;S.ref=T[t].ref;S.pin=T[t].pin;view==='check'?render():go('check')};
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin],[data-chip]');if(!b)return;const d=b.dataset;
+ if(d.hit){el('q').value='';el('hits').innerHTML='';const[k,v]=d.hit.split('|');if(k==='pin')showPin(v);else if(k==='item'){S.cur=+v;S.st=ITEMS[v].st;go('build')}else if(k==='chip'){S.ref=v;S.pin=0;view==='check'?render(false):go('check')}else showPin(DRV[v]||Object.keys(T).find(t=>T[t].net===v&&C[T[t].ref]))}
+ else if(d.pin)showPin(d.pin);
+ else if(d.chip&&view!=='build'){S.ref=d.chip;S.pin=0;view==='check'?render():go('check')}
+ else if(d.adder){if(d.adder!==S.adder){S.adder=d.adder;S.cur=0;S.st=0;S.pin=0;S.path=[];save();location.reload()}}
+ else if(d.st){const l=items().filter(o=>o.st===+d.st);setCur((l.find(o=>!S.done[o.id])||l[0]).i);render()}
+ else if(d.go){setCur(+d.go);render();el('panel').querySelector('.card').scrollIntoView({block:'nearest'})}
+ else if(d.jump){S.cur=+d.jump;S.st=ITEMS[S.cur].st;go('build')}
+ else if(d.die){S['d'+d.die]=+d.n;S.path=S.path.slice(0,1);render()}
+ else if(d.roll){S.d1=+d.roll[0];S.d2=+d.roll[1];render()}
+ else if(d.wrong){S.path.push({net:T[d.wrong].net,pin:d.wrong});render()}
+ else if(d.trail){S.path=S.path.slice(0,+d.trail+1);render()}
+ else if(b.id==='prev')step(-1);else if(b.id==='skip')step(1);else if(b.id==='done')markDone();
+ else if(b.id==='undo'){delete S.done[items()[curI()].id];render()}
+ else if(b.id==='allst'){const l=items().filter(o=>o.st===S.st),all=l.every(o=>S.done[o.id]);l.forEach(o=>all?delete S.done[o.id]:S.done[o.id]=1);render()}
+ else if(b.id==='ask'){asking=true;render()}else if(b.id==='nowipe'){asking=false;render()}
+ else if(b.id==='wipe'){items().forEach(o=>delete S.done[o.id]);asking=false;setCur(0);render(false)}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.tick){const o=items()[+t.dataset.tick];t.checked?S.done[o.id]=1:delete S.done[o.id];render()}
+ else if(t.id==='ref'){S.ref=t.value;S.pin=0;render()}else if(t.id==='out'){S.out=t.value;S.path=[];render()}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input[type=search]')){if(e.key==='Enter'){const b=$('#hits button');if(b)b.click()}if(e.key==='Escape'){el('q').value='';el('hits').innerHTML=''}return}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-pin]')){e.preventDefault();showPin(e.target.dataset.pin);return}
+ if(view!=='build'||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('select'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key.toLowerCase()==='d')markDone()});
+el('q').addEventListener('input',()=>{const q=el('q').value.trim().toLowerCase(),out=[];
+ if(q){const m=q.match(/^u?\s*(\d{1,2})\s*(?:[-. :]|pin)+\s*(\d{1,2})$/);if(m&&T[`U${m[1]}-${m[2]}`]){const t=`U${m[1]}-${m[2]}`;out.push(['pin|'+t,`${T[t].name}: ${T[t].net||'leave empty'}`])}
+  const nets=Object.keys(INFO).filter(n=>DRV[n]||/^(BTN|OSC)/.test(n));
+  for(const o of ITEMS)if(o.k!=='wire'&&(o.ref||o.id).toLowerCase()===q&&!C[o.ref])out.push(['item|'+o.i,title(o)]);
+  for(const n of nets)if(n.toLowerCase()===q)out.push(['net|'+n,`${n}: ${INFO[n]}`]);
+  for(const c of CHIPS)if(c.ref.toLowerCase().startsWith(q)||c.type.toLowerCase().includes(q)||c.type.replace('LS','').includes(q)&&q.length>2||c.role.toLowerCase().includes(q)&&q.length>2)out.push(['chip|'+c.ref,`${c.ref}, ${c.type}: ${c.role}`]);
+  for(const n of nets)if(n.toLowerCase()!==q&&(n.toLowerCase().startsWith(q)||q.length>2&&INFO[n].toLowerCase().includes(q)))out.push(['net|'+n,`${n}: ${INFO[n]}`])}
+ el('hits').innerHTML=out.slice(0,7).map(([k,t])=>`<button data-hit="${esc(k)}">${esc(t)}</button>`).join('')||(q?'<button disabled>Nothing found. Try U9-5, TENS, D7 or 74LS138.</button>':'')});
+addEventListener('hashchange',route);route();
+
+/* ============ iPhone app: offline copy and install hint ============ */
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);let hid=0;try{hid=localStorage.getItem('hide-install')}catch(e){}
+ el('install').hidden=alone||!ios||!!hid;el('noinstall').onclick=()=>{el('install').hidden=true;try{localStorage.setItem('hide-install','1')}catch(e){}}}
+</script>
+</body>
+</html>
