@@ -68,6 +68,7 @@ main{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-item
 .stages button{position:relative;padding:6px 9px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;min-height:50px}
 .stages button i{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .stages button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.subs button{position:relative;overflow:hidden;font-size:13px;padding:6px 10px 8px;line-height:1.2}.subs button i{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}.subs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.subs em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--red);color:#fff;border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:1px}.notest h3{margin-top:0}
 .card{display:grid;gap:14px}
 .ends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ends.one{grid-template-columns:1fr}
 figure{margin:0;background:#17141b;border:1px solid var(--line);color:#fff;border-radius:16px;overflow:hidden;display:grid}
@@ -274,6 +275,46 @@ STAGES.forEach((S,st)=>{
  if(S.sig)join(st,S.sig);
  for(const t of S.tie||[])toRail(st,t,G)});
 
+/* ============ 3b. ONE STEP PER CHIP: every chapter split into small steps, with a test where one works ============ */
+const TLED='<b>Test LED:</b> a spare LED with a 330Ω resistor on its long leg. Put the short leg in a blue (GND) rail; the free resistor leg is the tip. Touch a pin with the tip: lit means HIGH (+5V), dark means LOW.';
+const U=n=>'U'+n,rng=(a,b,f=n=>'D'+n)=>Array.from({length:b-a+1},(_,k)=>f(a+k));
+const SUM=ALT?[4,1,13,10]:[9,6,2,15];
+const dieSubs=(b,u,v,d0,l0,sw,en)=>[
+ {t:`${u}: die ${b} counter`,refs:[u],test:`Plug in. Touch the test LED tip to ${u} pin 14 and hold ${sw}: the LED flickers or glows dim, because the counter is running. Release ${sw}: the LED is now fully on or fully off and stays that way. Repeat a few times: sometimes it ends on, sometimes off. Unplug.`},
+ {t:`U9 and U13: die ${b} goes back to 1 after 6`,refs:['U9','U13']},
+ {t:`${v}: die ${b} decoder`,refs:[v]},
+ {t:`D${d0} to D${d0+10}: die ${b} diodes`,refs:rng(d0,d0+10),intro:`The 11 diodes stand side by side across the middle gap of board ${b}, in columns 21 to 31. The stripe is always on the top side. Wires then join the stripes to ${v} and the plain ends to the dots.`},
+ {t:`Die ${b} LEDs and resistors`,refs:rng(l0,l0+6),test:STAGES[b+2].test}];
+const SUBDEF=[
+ [{t:'Power rails',refs:[],test:'Plug in the supply. Touch the test LED tip to each red rail, at both ends of every board: it must light every time. On each blue rail it must stay dark. If one end of a rail stays dark, that rail is split in the middle: bridge the break with a short wire. Unplug again.'}],
+ Object.keys(CH).map((r,k,a)=>({t:`${r}: place and power`,refs:[r],test:k===a.length-1?`Plug in. Touch the test LED tip to the +5V pin of every chip: pin 14 on the 14-pin chips, pin 16 on the 16-pin chips${ALT?'':', pin 5 on U5 and U6 (74LS83)'}. It must light on every chip. Feel each chip: none may get hot. If one does, unplug at once: it is probably in backwards.`:''})),
+ [{t:'SW1 button',refs:['SW1'],test:'Plug in. Touch the test LED tip to U15 pin 2: dark. Hold SW1: it lights. Release: dark again. Unplug.'},
+  {t:'SW2 button',refs:['SW2'],test:'Plug in. Touch the test LED tip to U15 pin 4: dark. Hold SW2: it lights. Release: dark again. Unplug.'},
+  {t:'Clock: R20 and C18 on U15',refs:['CLK'],test:'Plug in. Touch the test LED tip to U15 pin 6. The clock switches thousands of times a second, so the LED glows steadily but clearly dimmer than on a red rail. Fully dark, or as bright as on a red rail, means the clock is not running: check R20 and C18 on U15 pins 5 and 6, then try 330Ω for R20. Unplug.'}],
+ dieSubs(1,'U1','U2',1,23,'SW1'),
+ dieSubs(2,'U3','U4',12,30,'SW2'),
+ [{t:'U5: adds the two dice',refs:['U5'],test:`Plug in and roll both dice. Touch the test LED tip to U5 pins ${SUM.join(', ')} in turn. They show the total in binary, worth 1, 2, 4 and 8: add up the values of the pins that light. Example: 3 + 4 = 7 lights the first three pins (1 + 2 + 4). 6 + 6 = 12 lights the last two (4 + 8). Unplug.`},
+  {t:'U6: turns 10 to 12 into two digits',refs:['U6']},{t:'U11: OR gate for the tens',refs:['U11']},{t:'U9: AND gates for the tens',refs:['U9']}],
+ [{t:'U7 and DS2: units digit',refs:['U7','DS2'],test:'Plug in and roll both dice. The right display shows the last digit of the total: 3 + 4 shows 7, 5 + 6 shows 1. A 6 without its top bar and a 9 without its bottom bar are normal for the 74LS48. Unplug.'},
+  {t:'U8 and DS1: tens digit',refs:['U8','DS1'],test:STAGES[6].test}],
+ [{t:'U11: OR gates',refs:['U11']},{t:'U12: XOR gate',refs:['U12']},{t:'U9: AND gate',refs:['U9']},{t:'U10: AND gates',refs:['U10']},{t:'U14: NOT gates',refs:['U14']},{t:'U13: NAND gates',refs:['U13']},
+  {t:'D37: green WIN LED',refs:['D37'],test:'Plug in and roll until you have seen many totals. Green WIN lights on a total of 7 or 11, and on no other total.'},
+  {t:'D38: red LOSE LED',refs:['D38'],test:'Red LOSE lights on a total of 2, 3 or 12, and on no other total. Unplug.'}],
+ [{t:'U12: compares the dice',refs:['U12']},{t:'U11: OR gates',refs:['U11']},{t:'D39: yellow DOUBLE LED (and U14)',refs:['U14','D39'],test:STAGES[8].test}],
+ [{t:'U10: spare inputs',refs:['U10']},{t:'U14: spare inputs',refs:['U14']},{t:'U15: spare inputs',refs:['U15'],test:STAGES[9].test}]];
+const OWN={R15:'SW1',C16:'SW1',R16:'SW2',C17:'SW2',R20:'CLK',C18:'CLK'};
+const SUBS=[];
+SUBDEF.forEach((l,ch)=>l.forEach(s=>SUBS.push(Object.assign(s,{ch,i:SUBS.length}))));
+{const refOf=t=>{if(!t||!T[t])return null;const r=T[t].ref;return r&&r.startsWith('pre')?r.slice(3):r};
+ for(const o of ITEMS){const own=SUBS.filter(s=>s.ch===o.st);
+  const id=o.id.replace(/^283 /,'');let refs;
+  if(OWN[id])refs=[OWN[id]];else if(o.st===1&&/^C\d+$/.test(id))refs=['U'+id.slice(1)];else refs=[o.ref,refOf(o.at),refOf(o.zt)].filter(Boolean);
+  let k=0;for(const r of refs){const j=own.findIndex(s=>s.refs.includes(r));if(j>k)k=j}
+  o.sub=own[k].i}
+ {const keep=SUBS.filter(x=>ITEMS.some(o=>o.sub===x.i)),map=new Map(keep.map((x,k)=>[x.i,k]));ITEMS.forEach(o=>o.sub=map.get(o.sub));SUBS.length=0;keep.forEach((x,k)=>{x.i=k;SUBS.push(x)})}
+ ITEMS.sort((a,b)=>a.sub-b.sub||a.i-b.i);ITEMS.forEach((o,i)=>o.i=i);
+ SUBS.forEach(s=>{const sib=SUBS.filter(x=>x.ch===s.ch);s.num=`${s.ch+1}.${sib.indexOf(s)+1}`});SUBS.forEach(s=>{if(!s.test){const n=SUBS.find(x=>x.ch===s.ch&&x.i>s.i&&x.test);s.wait=n?n.num+' '+n.t:''}})}
+
 /* ============ 4. LOGIC: what every signal should be ============ */
 const SEG=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','cdefg','abc','abcdefg','abcfg'];
 function levels(d1,d2){const L={[V]:1,[G]:0,CLK:'P',OSC:'A',BTN1:1,BTN2:1};
@@ -295,12 +336,12 @@ function inputsOf(t){const h=C[T[t].ref],o=T[t].pin,f=a=>a.map(x=>h.ref+'-'+Obje
 
 /* ============ 6. STATE ============ */
 let S=Object.assign({done:{},st:0,cur:0,d1:3,d2:4,ref:'U1',pin:0,out:'WIN',path:[],adder:'83'},saved);
-if(!S.done||typeof S.done!=='object')S.done={};if(!C[S.ref])S.ref='U1';if(!ITEMS[S.cur])S.cur=0;if(!STAGES[S.st])S.st=0;if(!T[S.ref+'-'+S.pin])S.pin=0;
+if(!S.done||typeof S.done!=='object')S.done={};if(!C[S.ref])S.ref='U1';if(!ITEMS[S.cur])S.cur=0;S.st=ITEMS[S.cur].sub;if(!T[S.ref+'-'+S.pin])S.pin=0;
 for(const d of ['d1','d2'])if(!(S[d]>=1&&S[d]<=6))S[d]=3;if(!Array.isArray(S.path))S.path=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),el=document.getElementById.bind(document);
 let view='build',asking=false,toPin=false;
-const items=()=>ITEMS,curI=()=>S.cur,setCur=i=>{S.cur=i;S.st=ITEMS[i].st};
+const items=()=>ITEMS,curI=()=>S.cur,setCur=i=>{S.cur=i;S.st=ITEMS[i].sub};
 
 /* ============ 7. DRAWING ============ */
 const mono='font-family="Bahnschrift,DIN Alternate,Segoe UI,sans-serif"';
@@ -358,7 +399,7 @@ const psuSvg=()=>{const p=at({psu:'+'}),m=at({psu:'-'}),c=(p.x+m.x)/2;return`<re
 function renderMat(){const m=el('mat');
  let w='',hot='',marks='',bar='<b>All four breadboards</b>',L=null;
  const did=ITEMS.filter(o=>S.done[o.id]);
- if(view==='build'){const cur=ITEMS[S.cur];const old=did.filter(o=>o!==cur),dr=l=>l.map(o=>drawItem(o)).join(''),wi=old.filter(o=>o.k==='wire'),now=o=>S.allw||o.st===cur.st;
+ if(view==='build'){const cur=ITEMS[S.cur];const old=did.filter(o=>o!==cur),dr=l=>l.map(o=>drawItem(o)).join(''),wi=old.filter(o=>o.k==='wire'),now=o=>S.allw||o.sub===cur.sub;
   w=`<g opacity=".16">${dr(wi.filter(o=>!now(o)))}</g>${dr(wi.filter(now))}${dr(old.filter(o=>o.k!=='wire'))}`;hot=drawItem(cur,1);bar+=`<span class="seg wv" role="group" aria-label="Wires to show"><button data-w="0" aria-pressed="${!S.allw}">This step</button><button data-w="1" aria-pressed="${!!S.allw}">All wires</button></span>`}
  else{L=levels(S.d1,S.d2);const n=view==='check'&&S.pin?T[S.ref+'-'+S.pin].net:view==='fix'&&S.path.length?S.path[S.path.length-1].net:null;
   if(n&&n!==V&&n!==G)hot=ITEMS.filter(o=>touches(o,n)).map(o=>drawItem(o,1)).join('');
@@ -392,18 +433,19 @@ function holes(o){if(o.k==='place'){const r=o.ref;if(C[r])return`Board ${C[r].b}
 function loupe(h,vw=170,vh=120,box){let{x,y}=box?{x:box.x+box.w/2,y:box.y+box.h/2}:at(h);const cx=Math.min(Math.max(x-vw/2,-6),800-vw),cy=psuStep()?-72:Math.max(y-vh/2+(box?0:h.s==='t'?24:-24),-24);return`<svg viewBox="${cx} ${cy} ${vw} ${vh}" ${mono} aria-hidden="true"><use href="#scene"/></svg>`}
 const placeTip=r=>C[r]?`Notch (or dot) on the left. Pin 1 is bottom left. Count along the bottom to pin ${C[r].t.n/2}, then back along the top from the right.`:LED[r]?'The long leg is +. The flat edge of the LED marks the short leg.':DISP[r]?'Decimal point at the bottom right. It must be common cathode, such as the 5161AS. Check your display’s datasheet: if its pins differ, follow the segment letters, not the pin numbers.':'Sits across the middle gap. The wires use diagonally opposite corners, so it works either way round.';
 
-function buildView(){const list=ITEMS.filter(o=>o.st===S.st),i=S.cur,o=ITEMS[i],St=STAGES[S.st],place=o.k==='place',c=color(o.net||''),tot=ITEMS.filter(x=>S.done[x.id]).length;
- const cnt=st=>{const l=ITEMS.filter(x=>x.st===st);return[l.filter(x=>S.done[x.id]).length,l.length]};
+function buildView(){const list=ITEMS.filter(o=>o.sub===S.st),i=S.cur,o=ITEMS[i],St=SUBS[S.st],Ch=STAGES[St.ch],place=o.k==='place',c=color(o.net||''),tot=ITEMS.filter(x=>S.done[x.id]).length;
+ const cnt=st=>{const l=ITEMS.filter(x=>x.st===st);return[l.filter(x=>S.done[x.id]).length,l.length]},cs=k=>{const l=ITEMS.filter(x=>x.sub===k);return[l.filter(x=>S.done[x.id]).length,l.length]};
  
  const card=`<div class="ends ${place?'one':''}">${place?`<figure>${loupe(0,255,105,boxOf(o.ref))}<figcaption><b>${esc(holes(o))}</b>${placeTip(o.ref)}</figcaption></figure>`:[[o.a,o.at],[o.z,o.zt]].map(([h,t],k)=>`<figure>${loupe(h)}<figcaption><b>${h.psu?'Supply '+(h.psu==='+'?'+':'−'):h.rail?(h.rail==='+'?'Red + rail':'Blue − rail'):h.row+h.c}</b>${esc(termName(h,t))}${t&&T[t].fn?` (${T[t].fn})`:''}${h.psu?'':`<br>Board ${h.b}${h.rail?', '+(h.s==='t'?'top':'bottom')+' edge':''}`}</figcaption></figure>`).join('')}</div>
   ${place?'':`<p>${o.k==='wire'?`<span class="sw" style="background:${WC[c]}"></span> ${c[0].toUpperCase()+c.slice(1)} wire. <b>${esc(o.net)}</b>: ${esc(INFO[o.net]||'')}.${o.a.psu?' '+esc(o.why):''}`:esc(o.why)}</p>`}`;
- return`<div class="row sp"><h3>${St.t}</h3><span class="mute">${tot} of ${ITEMS.length} done</span></div>
- <div class="stages" role="group" aria-label="Steps">${STAGES.map((s,k)=>{const[a,b]=cnt(k);return`<button data-st="${k}" aria-pressed="${k===S.st}">${s.t}<br><span style="opacity:.75">${a}/${b}</span><i style="width:${a/b*100}%"></i></button>`}).join('')}</div>
+ return`<div class="row sp"><h3>Chapter ${St.ch+1}: ${Ch.t}</h3><span class="mute">${tot} of ${ITEMS.length} done</span></div>
+ <div class="stages" role="group" aria-label="Chapters">${STAGES.map((s,k)=>{const[a,b]=cnt(k);return`<button data-ch="${k}" aria-pressed="${k===St.ch}">${k+1}. ${s.t}<br><span style="opacity:.75">${a}/${b}</span><i style="width:${a/b*100}%"></i></button>`}).join('')}</div>
+ <div class="subs" role="group" aria-label="Steps in ${esc(Ch.t)}">${SUBS.filter(x=>x.ch===St.ch).map((x,k)=>{const[a,b]=cs(x.i);return`<button data-st="${x.i}" aria-pressed="${x.i===S.st}" class="${a===b?'full':''}">${St.ch+1}.${k+1} ${esc(x.t)}${x.test?' <em>TEST</em>':''}<i style="width:${a/b*100}%"></i></button>`}).join('')}</div>
  <div class="card" aria-live="polite"><h2>${esc(title(o))}</h2>${card}
  <div class="row acts"><button id="prev" ${i?'':'disabled'}>Back</button><button id="done" class="go">${S.done[o.id]?(i===ITEMS.length-1?'Already done':'Next'):'Done, next'}</button>${S.done[o.id]?'<button id="undo">Mark as not done</button>':`<button id="skip" ${i<ITEMS.length-1?'':'disabled'}>Skip</button>`}<span class="mute sm keys">Keys: <kbd>←</kbd> <kbd>→</kbd> move, <kbd>D</kbd> done</span></div></div>
- <div class="card"><div class="row sp"><h3>${St.t}: ${list.length} things to do</h3><button id="allst">${list.every(x=>S.done[x.id])?'Untick':'Tick'} this whole step</button></div>${St.intro?`<p>${St.intro}</p>`:''}
+ <div class="card"><div class="row sp"><h3>Step ${St.ch+1}.${SUBS.filter(x=>x.ch===St.ch).indexOf(St)+1} ${esc(St.t)}: ${list.length} things to do</h3><button id="allst">${list.every(x=>S.done[x.id])?'Untick':'Tick'} this whole step</button></div>${St.intro||(Ch.intro&&SUBS.find(x=>x.ch===St.ch)===St)?`<p>${St.intro||Ch.intro}</p>`:''}
  <ul class="list">${list.map(x=>`<li class="${x===o?'cur ':''}${S.done[x.id]?'did':''}"><label><input type="checkbox" data-tick="${x.i}" ${S.done[x.id]?'checked':''} aria-label="Done: ${esc(title(x))}"></label><button data-go="${x.i}"><span>${esc(title(x))}</span><span>${esc(holes(x))}</span></button></li>`).join('')}</ul></div>
- <div class="test"><h3>Test before you go on</h3><p>${St.test}</p></div>
+ ${St.test?`<div class="test"><h3>Test now, before you go on</h3><p>${St.test}</p>${/test LED/.test(St.test)?`<p class="sm">${TLED}</p>`:''}</div>`:`<div class="note notest"><h3>No test yet</h3><p>Nothing you can see works yet, so keep going.${St.wait?` You can test after step “${esc(St.wait)}”.`:''}</p></div>`}
  <div class="row">${asking?'<b>Clear every tick?</b><button id="wipe" class="go">Yes, clear</button><button id="nowipe">Keep them</button>':'<button id="ask">Clear all ticks</button>'}</div>`}
 
 const dicePick=()=>[1,2].map(d=>`<div><b>Die ${d}</b><div class="dice">${[1,2,3,4,5,6].map(n=>`<button data-die="${d}" data-n="${n}" aria-pressed="${S['d'+d]===n}" aria-label="Die ${d} shows ${n}"><svg viewBox="0 0 40 40">${face([].concat(PIP[n]))}</svg></button>`).join('')}</div></div>`).join('');
@@ -474,13 +516,14 @@ function fillDice(){for(const b of document.querySelectorAll('.die:empty')){cons
  const show=()=>{b.querySelector('g').innerHTML=[].concat(PIP[n]).map(k=>`<circle cx="${PP[k][0]}" cy="${PP[k][1]*.975}" r="3.7" fill="url(#${id})" stroke="#ff5f7c" stroke-width=".5"/>`).join('');b.setAttribute('aria-label',`Dice showing ${n}, roll it`)};show();
  b.onclick=()=>{n=(n+Math.floor(Math.random()*5))%6+1;turn+=360;b.style.transform=`rotate(${turn}deg)`;setTimeout(show,130)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin],[data-chip]');if(!b)return;const d=b.dataset;
- if(d.hit){el('q').value='';el('hits').innerHTML='';const[k,v]=d.hit.split('|');if(k==='pin')showPin(v);else if(k==='item'){S.cur=+v;S.st=ITEMS[v].st;go('build')}else if(k==='chip'){S.ref=v;S.pin=0;view==='check'?render(false):go('check')}else showPin(DRV[v]||Object.keys(T).find(t=>T[t].net===v&&C[T[t].ref]))}
+ if(d.hit){el('q').value='';el('hits').innerHTML='';const[k,v]=d.hit.split('|');if(k==='pin')showPin(v);else if(k==='item'){S.cur=+v;S.st=ITEMS[v].sub;go('build')}else if(k==='chip'){S.ref=v;S.pin=0;view==='check'?render(false):go('check')}else showPin(DRV[v]||Object.keys(T).find(t=>T[t].net===v&&C[T[t].ref]))}
  else if(d.pin)showPin(d.pin);
  else if(d.chip&&view!=='build'){S.ref=d.chip;S.pin=0;view==='check'?render():go('check')}
  else if(d.adder){if(d.adder!==S.adder){S.adder=d.adder;S.cur=0;S.st=0;S.pin=0;S.path=[];save();location.reload()}}
- else if(d.st){const l=items().filter(o=>o.st===+d.st);setCur((l.find(o=>!S.done[o.id])||l[0]).i);render()}
+ else if(d.ch){const f=SUBS.filter(x=>x.ch===+d.ch),l=items().filter(o=>o.st===+d.ch);setCur((l.find(o=>!S.done[o.id])||l[0]).i);render()}
+ else if(d.st){const l=items().filter(o=>o.sub===+d.st);setCur((l.find(o=>!S.done[o.id])||l[0]).i);render()}
  else if(d.go){setCur(+d.go);render();el('panel').querySelector('.card').scrollIntoView({block:'nearest'})}
- else if(d.jump){S.cur=+d.jump;S.st=ITEMS[S.cur].st;go('build')}
+ else if(d.jump){S.cur=+d.jump;S.st=ITEMS[S.cur].sub;go('build')}
  else if(d.die){S['d'+d.die]=+d.n;S.path=S.path.slice(0,1);render()}
  else if(d.w){S.allw=+d.w;render(false)}
  else if(d.roll){const x=d.roll==='any'?[0,0].map(()=>1+Math.floor(Math.random()*6)):d.roll;S.d1=+x[0];S.d2=+x[1];render()}
@@ -488,7 +531,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pin
  else if(d.trail){S.path=S.path.slice(0,+d.trail+1);render()}
  else if(b.id==='prev')step(-1);else if(b.id==='skip')step(1);else if(b.id==='done')markDone();
  else if(b.id==='undo'){delete S.done[items()[curI()].id];render()}
- else if(b.id==='allst'){const l=items().filter(o=>o.st===S.st),all=l.every(o=>S.done[o.id]);l.forEach(o=>all?delete S.done[o.id]:S.done[o.id]=1);render()}
+ else if(b.id==='allst'){const l=items().filter(o=>o.sub===S.st),all=l.every(o=>S.done[o.id]);l.forEach(o=>all?delete S.done[o.id]:S.done[o.id]=1);render()}
  else if(b.id==='ask'){asking=true;render()}else if(b.id==='nowipe'){asking=false;render()}
  else if(b.id==='wipe'){items().forEach(o=>delete S.done[o.id]);asking=false;setCur(0);render(false)}});
 document.addEventListener('change',e=>{const t=e.target;
