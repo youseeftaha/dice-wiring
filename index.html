@@ -276,24 +276,24 @@ STAGES.forEach((S,st)=>{
  for(const t of S.tie||[])toRail(st,t,G)});
 
 /* ============ 3b. ONE STEP PER CHIP: every chapter split into small steps, with a test where one works ============ */
-const TLED='<b>Test LED:</b> a spare LED with a 330Ω resistor twisted to its long leg (see “Make the test LED” in chapter 1). Put the short leg in a blue (GND) rail; the free resistor leg is the tip. Touch a pin with the tip: lit means HIGH (+5V), dark means LOW.';
+const TLED='<b>Test LED:</b> the LED, 330Ω resistor and probe wire you put on the board in chapter 1. Push the probe wire’s free end into a hole: lit means HIGH (+5V), dark means LOW (0V).';
 const U=n=>'U'+n,rng=(a,b,f=n=>'D'+n)=>Array.from({length:b-a+1},(_,k)=>f(a+k));
 const SUM=ALT?[4,1,13,10]:[9,6,2,15];
 const dieSubs=(b,u,v,d0,l0,sw,en)=>[
- {t:`${u}: die ${b} counter`,refs:[u],test:`Plug in. Touch the test LED tip to ${u} pin 14 and hold ${sw}: the LED flickers or glows dim, because the counter is running. Release ${sw}: the LED is now fully on or fully off and stays that way. Repeat a few times: sometimes it ends on, sometimes off. Unplug.`},
+ {t:`${u}: die ${b} counter`,refs:[u],test:`Plug in. Push the probe wire into ${u} pin 14 and hold ${sw}: the LED flickers or glows dim, because the counter is running. Release ${sw}: the LED is now fully on or fully off and stays that way. Repeat a few times: sometimes it ends on, sometimes off. Unplug.`},
  {t:`U9 and U13: die ${b} goes back to 1 after 6`,refs:['U9','U13']},
  {t:`${v}: die ${b} decoder`,refs:[v]},
  {t:`D${d0} to D${d0+10}: die ${b} diodes`,refs:rng(d0,d0+10),intro:`The 11 diodes stand side by side across the middle gap of board ${b}, in columns 21 to 31. The stripe is always on the top side. Wires then join the stripes to ${v} and the plain ends to the dots.`},
  {t:`Die ${b} LEDs and resistors`,refs:rng(l0,l0+6),test:STAGES[b+2].test}];
 const SUBDEF=[
- [{t:'Power rails',refs:[],test:'Plug in the supply. Touch the test LED tip to each red rail, at both ends of every board: it must light every time. On each blue rail it must stay dark. If one end of a rail stays dark, that rail is split in the middle: bridge the break with a short wire. Unplug again.'}],
- Object.keys(CH).map((r,k,a)=>({t:`${r}: place and power`,refs:[r],test:k===a.length-1?`Plug in. Touch the test LED tip to the +5V pin of every chip: pin 14 on the 14-pin chips, pin 16 on the 16-pin chips${ALT?'':', pin 5 on U5 and U6 (74LS83)'}. It must light on every chip. Feel each chip: none may get hot. If one does, unplug at once: it is probably in backwards.`:''})),
- [{t:'SW1 button',refs:['SW1'],test:'Plug in. Touch the test LED tip to U15 pin 2: dark. Hold SW1: it lights. Release: dark again. Unplug.'},
-  {t:'SW2 button',refs:['SW2'],test:'Plug in. Touch the test LED tip to U15 pin 4: dark. Hold SW2: it lights. Release: dark again. Unplug.'},
-  {t:'Clock: R20 and C18 on U15',refs:['CLK'],test:'Plug in. Touch the test LED tip to U15 pin 6. The clock switches thousands of times a second, so the LED glows steadily but clearly dimmer than on a red rail. Fully dark, or as bright as on a red rail, means the clock is not running: check R20 and C18 on U15 pins 5 and 6, then try 330Ω for R20. Unplug.'}],
+ [{t:'Power rails',refs:[],test:'Plug in the supply. Push the probe wire into each red rail, at both ends of every board: it must light every time. On each blue rail it must stay dark. If one end of a rail stays dark, that rail is split in the middle: bridge the break with a short wire. Unplug again.'}],
+ Object.keys(CH).map((r,k,a)=>({t:`${r}: place and power`,refs:[r],test:k===a.length-1?`Plug in. Push the probe wire into the +5V pin of every chip: pin 14 on the 14-pin chips, pin 16 on the 16-pin chips${ALT?'':', pin 5 on U5 and U6 (74LS83)'}. It must light on every chip. Feel each chip: none may get hot. If one does, unplug at once: it is probably in backwards.`:''})),
+ [{t:'SW1 button',refs:['SW1'],test:'Plug in. Push the probe wire into U15 pin 2: dark. Hold SW1: it lights. Release: dark again. Unplug.'},
+  {t:'SW2 button',refs:['SW2'],test:'Plug in. Push the probe wire into U15 pin 4: dark. Hold SW2: it lights. Release: dark again. Unplug.'},
+  {t:'Clock: R20 and C18 on U15',refs:['CLK'],test:'Plug in. Push the probe wire into U15 pin 6. The clock switches thousands of times a second, so the LED glows steadily but clearly dimmer than on a red rail. Fully dark, or as bright as on a red rail, means the clock is not running: check R20 and C18 on U15 pins 5 and 6, then try 330Ω for R20. Unplug.'}],
  dieSubs(1,'U1','U2',1,23,'SW1'),
  dieSubs(2,'U3','U4',12,30,'SW2'),
- [{t:'U5: adds the two dice',refs:['U5'],test:`Plug in and roll both dice. Touch the test LED tip to U5 pins ${SUM.join(', ')} in turn. They show the total in binary, worth 1, 2, 4 and 8: add up the values of the pins that light. Example: 3 + 4 = 7 lights the first three pins (1 + 2 + 4). 6 + 6 = 12 lights the last two (4 + 8). Unplug.`},
+ [{t:'U5: adds the two dice',refs:['U5'],test:`Plug in and roll both dice. Push the probe wire into U5 pins ${SUM.join(', ')} in turn. They show the total in binary, worth 1, 2, 4 and 8: add up the values of the pins that light. Example: 3 + 4 = 7 lights the first three pins (1 + 2 + 4). 6 + 6 = 12 lights the last two (4 + 8). Unplug.`},
   {t:'U6: turns 10 to 12 into two digits',refs:['U6']},{t:'U11: OR gate for the tens',refs:['U11']},{t:'U9: AND gates for the tens',refs:['U9']}],
  [{t:'U7 and DS2: units digit',refs:['U7','DS2'],test:'Plug in and roll both dice. The right display shows the last digit of the total: 3 + 4 shows 7, 5 + 6 shows 1. A 6 without its top bar and a 9 without its bottom bar are normal for the 74LS48. Unplug.'},
   {t:'U8 and DS1: tens digit',refs:['U8','DS1'],test:STAGES[6].test}],
@@ -347,7 +347,7 @@ const USED=new Set();ITEMS.forEach(o=>[o.a,o.z].forEach(h=>h&&h.row&&USED.add(h.
 const VCC=r=>Object.keys(T).find(k=>T[k].ref===r&&T[k].pin&&/^VCC$/i.test(T[k].fn||''))||Object.keys(T).find(k=>T[k].ref===r&&T[k].pin&&T[k].net===V);
 const PROBES={
  'Power rails':[{rail:'+',e:'Lit'},{rail:'-',e:'Dark'}],
- [Object.keys(CH).slice(-1)[0]+': place and power']:Object.keys(CH).map(r=>({t:VCC(r),e:'Lit'})),
+ [Object.keys(CH).slice(-1)[0]+': place and power']:Object.keys(CH).sort((x,y)=>C[x].b-C[y].b).map(r=>({t:VCC(r),e:'Lit'})),
  'SW1 button':[{t:'U15-2',e:'Dark. Lit while you hold SW1.'}],
  'SW2 button':[{t:'U15-4',e:'Dark. Lit while you hold SW2.'}],
  'Clock: R20 and C18 on U15':[{t:'U15-6',e:'Glows steady but dim.'}],
@@ -389,45 +389,40 @@ function probeCard(p,k,l){const one=l.length===1,[VW,VH]=one?[255,130]:[170,140]
 const stripPre=r=>r&&r.startsWith('pre')?r.slice(3):r;
 const refsOf=x=>[x.ref,x.at&&T[x.at]&&T[x.at].ref,x.zt&&T[x.zt]&&T[x.zt].ref].map(stripPre).filter(Boolean);
 const testTitle=o=>{const p=o.p;return`Test ${o.n} of ${o.of}: ${p.watch?'watch '+p.n:p.rail?(p.rail==='+'?'red + rail':'blue − rail'):T[p.t].name}`};
-const testHoles=o=>o.p.watch?'look, nothing to plug':`tip ${o.z.rail?(o.z.rail==='+'?'red + rail':'blue − rail'):o.z.row+o.z.c}, short leg blue − rail`;
+const testHoles=o=>o.p.watch?'look, nothing to plug':`probe → ${hn(o.z)}, board ${o.z.b}`;
 const watchBox=p=>{const bs=p.watch.map(boxOf),x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),x1=Math.max(...bs.map(b=>b.x+b.w)),y1=Math.max(...bs.map(b=>b.y+b.h));return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
 function testSvg(o){const p=o.p;
  if(p.watch){const b=watchBox(p);return`<rect x="${b.x-5}" y="${b.y-5}" width="${b.w+10}" height="${b.h+10}" rx="7" fill="none" stroke="#fff" stroke-width="5"/><rect class="ring" x="${b.x-5}" y="${b.y-5}" width="${b.w+10}" height="${b.h+10}" rx="7" fill="none" stroke="#ff2a1f" stroke-width="3" stroke-dasharray="7 4"/>`}
- const A=at(o.z),Z=at(o.gnd),P=k=>`${Z.x+(A.x-Z.x)*k} ${Z.y+(A.y-Z.y)*k}`,an=Math.atan2(A.y-Z.y,A.x-Z.x)*180/Math.PI,lit=/^(Lit|Glows|Flickers)/.test(p.e),
-  ring=(h,c)=>`<circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="#fff" stroke-width="5"/><circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="${c}" stroke-width="3"/>`;
- return`<path d="M${Z.x} ${Z.y}L${A.x} ${A.y}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M${Z.x} ${Z.y}L${A.x} ${A.y}" stroke="#70777e" stroke-width="2" stroke-linecap="round"/>
-  <g transform="translate(${P(.68)}) rotate(${an})"><rect x="-9" y="-3.6" width="18" height="7.2" rx="3" fill="#d9b98a" stroke="#0006" stroke-width=".6"/><path d="M-4 -3.4v6.8M0 -3.4v6.8M4 -3.4v6.8" stroke="#e06a10" stroke-width="1.6"/></g>
-  <g transform="translate(${P(.3)})">${lit?'<circle r="11" fill="#ff3b2f" opacity=".35"/>':''}<circle r="6.5" fill="${lit?'#ff4a3a':'#7a2a26'}" stroke="#fff" stroke-width="1.4"/></g>${ring(A,'#ff2a1f')}${ring(Z,'#2a6bff')}`}
+ return spotSvg(o.z.b,2,o.z,/^(Lit|Glows|Flickers)/.test(p.e),true)}
 function testHelp(o){const p=o.p,li=l=>l.map(x=>`<li><button class="link" data-go="${x.i}">${esc(title(x))}</button> <span class="mute sm">${esc(holes(x))}</span></li>`).join(''),wired=x=>x.k!=='test',out=[];
  const chipPower=r=>ITEMS.filter(x=>wired(x)&&(x.k==='place'?x.ref===r:refsOf(x).includes(r)&&(x.net===V||x.net===G)));
  if(p.rail)out.push(['The power rail wires',ITEMS.filter(x=>wired(x)&&x.st===0)],[p.rail==='-'?'If it lights, a red wire sits in a blue rail somewhere: look along the rails.':'If it stays dark: is the supply on? Is the test LED the right way round (short leg in blue)?',[]]);
  else if(p.watch){const w=new Set(p.watch),on=x=>wired(x)&&refsOf(x).some(r=>w.has(r)),mine=ITEMS.filter(x=>on(x)&&x.st===o.st),back=ITEMS.filter(x=>x.k==='test'&&x.st===o.st&&x.i<o.i);out.push(['Wires and parts on what you watch',mine.length?mine:ITEMS.filter(on)],[back.length?'Do the earlier tests in this chapter again: the first one that fails shows the problem':'Do the lamp and display tests again: the first one that fails shows the problem',back.length?back:ITEMS.filter(x=>x.k==='test'&&x.p.watch&&x.i<o.i)])}
  else{const q=T[p.t];if(q.net!==V&&q.net!==G)out.push([`Wires on ${q.name}`,ITEMS.filter(x=>wired(x)&&touches(x,q.net))]);out.push([`${q.ref}: placed right way round and powered`,chipPower(q.ref)])}
- return`<div class="note fail"><h3>Doesn’t work? Check these, one at a time</h3><p class="sm">For each one: is the wire in the exact hole shown, pushed fully in? Tap one to see it again.</p>${out.map(([h,l])=>`<p><b>${esc(h)}</b></p>${l.length?`<ul class="fl">${li(l)}</ul>`:''}`).join('')}<p class="sm">Also check the test LED itself: touch the tip to a red rail, it must light.</p></div>`}
+ return`<div class="note fail"><h3>Doesn’t work? Check these, one at a time</h3><p class="sm">For each one: is the wire in the exact hole shown, pushed fully in? Tap one to see it again.</p>${out.map(([h,l])=>`<p><b>${esc(h)}</b></p>${l.length?`<ul class="fl">${li(l)}</ul>`:''}`).join('')}<p class="sm">Also check the test LED itself: push the probe wire into a red rail, it must light.</p></div>`}
 function testCard(o){const p=o.p;let pics;
  if(p.watch){const b=watchBox(p);let vw=Math.max(255,b.w+50),vh=vw*7/17;if(vh<b.h+30){vh=b.h+30;vw=vh*17/7}pics=`<div class="ends one"><figure>${loupe(0,vw,vh,b)}<figcaption><b>Watch ${esc(p.n)}</b>${o.n===1?'Plug in the power. ':''}Roll the dice a few times.</figcaption></figure></div>`}
- else{const q=p.t&&T[p.t],z=o.z,g=o.gnd;pics=`<div class="ends"><figure>${loupe(z)}<figcaption><b>Resistor tip → ${z.rail?(z.rail==='+'?'Red + rail':'Blue − rail'):z.row+z.c}</b>${q?esc(q.name)+(q.fn?` (${esc(q.fn)})`:''):'Any hole on it'}<br>Board ${z.b}${z.rail?', top edge':''}</figcaption></figure><figure>${loupe(g)}<figcaption><b>LED short leg → Blue − rail</b>Any hole in this rail<br>Board ${g.b}, ${g.s==='t'?'top':'bottom'} edge</figcaption></figure></div>`}
+ else{const q=p.t&&T[p.t],z=o.z,s=SPOT(z.b);pics=`${o.move?`<p class="exp"><b>Move the test LED to board ${z.b} first:</b> LED ${hn(s.L)} and the blue rail above it, resistor ${hn(s.R1)} to ${hn(s.R2)}, probe wire from ${hn(s.P)}.</p>`:''}<div class="ends"><figure>${loupe(z)}<figcaption><b>Probe wire end → ${z.rail?(z.rail==='+'?'Red + rail':'Blue − rail'):z.row+z.c}</b>${q?esc(q.name)+(q.fn?` (${esc(q.fn)})`:''):'Any hole on it'}<br>Board ${z.b}${z.rail?', top edge':''}</figcaption></figure><figure>${loupe(s.L)}<figcaption><b>Test LED, board ${z.b}</b>LED ${hn(s.L)}, resistor ${hn(s.R1)} to ${hn(s.R2)}, probe from ${hn(s.P)}</figcaption></figure></div>`}
  return`${pics}<p class="exp"><span class="sw" style="background:#ffd27a"></span> <b>You should see:</b> ${esc(p.e)}${o.n===1&&!p.watch?' <span class="mute">(Plug in the power first.)</span>':''}${o.n===o.of?' <span class="mute">Unplug when done.</span>':''}</p>${S.fail===o.id?testHelp(o):''}`}
 
-/* ============ 3e. BUILD THE TEST LED: four small steps before the first test ============ */
+/* ============ 3e. THE TEST LED: an LED, a 330Ω resistor and a probe wire on the breadboard ============ */
+const SPOT=b=>{const c=b===4?9:10;return{L:{b,row:'j',c,s:'t'},G:{b,rail:'-',s:'t',c},R1:{b,row:'i',c,s:'t'},R2:{b,row:'i',c:c+1,s:'t'},P:{b,row:'h',c:c+1,s:'t'},c}};
+const hn=h=>h.rail?(h.rail==='+'?'red + rail':'blue − rail'):h.row+h.c;
+function spotSvg(b,n,tip,lit,hot){const s=SPOT(b),L=at(s.L),G=at(s.G),A=at(s.R1),B=at(s.R2),P=at(s.P),
+  ring=(h,c='#ff2a1f')=>`<circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="#fff" stroke-width="5"/><circle class="ring" cx="${h.x}" cy="${h.y}" r="7.5" fill="none" stroke="${c}" stroke-width="3"/>`;
+ let g=`<path d="M${G.x} ${G.y}L${L.x} ${L.y}" stroke="#fff" stroke-width="4"/><path d="M${G.x} ${G.y}L${L.x} ${L.y}" stroke="#70777e" stroke-width="1.8"/><g transform="translate(${L.x} ${(L.y+G.y)/2})">${lit?'<circle r="12" fill="#ff3b2f" opacity=".4"/>':''}<circle r="7" fill="${lit?'#ff4a3a':'#b3261e'}" stroke="#fff" stroke-width="1.4"/></g>`;
+ if(n>=1)g+=`<path d="M${A.x} ${A.y}L${B.x} ${B.y}" stroke="#fff" stroke-width="4"/><path d="M${A.x} ${A.y}L${B.x} ${B.y}" stroke="#70777e" stroke-width="1.8"/><rect x="${(A.x+B.x)/2-5}" y="${A.y-3.6}" width="10" height="7.2" rx="3" fill="#d9b98a" stroke="#0006" stroke-width=".6"/><path d="M${(A.x+B.x)/2-2} ${A.y-3.4}v6.8M${(A.x+B.x)/2} ${A.y-3.4}v6.8" stroke="#e06a10" stroke-width="1.4"/>`;
+ if(n>=2){const T2=tip?at(tip):{x:P.x+22,y:P.y+34},d=wirePath(P,T2);g+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="${hot?6.5:3.6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e8c400" stroke-width="${hot?4:2.2}" stroke-linecap="round"/>${tip?'':`<circle cx="${T2.x}" cy="${T2.y}" r="3.5" fill="#e8c400" stroke="#fff"/>`}`;if(tip)g+=ring(T2)}
+ if(hot===0)g+=ring(L)+ring(G,'#2a6bff');if(hot===1)g+=ring(A)+ring(B);if(hot===2)g+=ring(P);
+ return g}
 const TLS=[
- {t:'find the LED’s two legs',cap:'Long leg = + . Short leg = − .',txt:'Hold the LED: one leg is longer. The long leg is + and will go to the resistor. The short leg is − and will go into a blue (GND) rail. If the legs were cut the same length, the side of the rim with a flat edge is the short leg (−).'},
- {t:'the resistor’s two legs',cap:'330Ω: orange, orange, brown, gold.',txt:'Take a 330Ω resistor (bands orange, orange, brown, then gold). A resistor has no + or −: you can use either leg, it works both ways round.'},
- {t:'twist them together',cap:'LED long leg + one resistor leg, twisted.',txt:'Twist the LED’s LONG leg around one resistor leg, 3 or 4 tight turns. Leave the short leg alone. Bend the twist a little so it cannot touch anything else.'},
- {t:'how you use it',cap:'Short leg into blue rail. Resistor tip on the pin.',txt:'This is your test LED. In every test: 1) push the LED’s short leg into any hole of a blue − rail on the board you test (the blue ring in the pictures), 2) hold the resistor and touch its free leg, the tip, to the hole shown (the red ring). Lit means the pin has +5V. Dark means 0V.'}];
-function tledSvg(n){const leg='stroke="#c3c7cc" stroke-width="4" stroke-linecap="round" fill="none"',tx=(x,y,s,a='middle',c='#fff')=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="${c}" text-anchor="${a}">${s}</text>`,
- led=(L)=>`<path d="M84 64H${L}" ${leg}/><path d="M84 78H150" ${leg}/><path d="M80 54H54a16 16 0 0 0 0 32H80Z" fill="#ff3b2f" stroke="#fff" stroke-opacity=".5"/><rect x="78" y="50" width="7" height="40" rx="2" fill="#c41f1a"/>`,
- res=(x,y,l,r)=>`<path d="M${l} ${y}H${r}" ${leg}/><rect x="${x}" y="${y-13}" width="64" height="26" rx="10" fill="#d9b98a" stroke="#0006"/><path d="M${x+12} ${y-12}v24M${x+24} ${y-12}v24M${x+36} ${y-12}v24" stroke-width="5" stroke="#e06a10"/><path d="M${x+36} ${y-12}v24" stroke-width="5" stroke="#5a3215"/><path d="M${x+52} ${y-12}v24" stroke-width="5" stroke="#c9a227"/>`,
- ring=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${c}" stroke-width="3"/>`;
- let g='';
- if(n===0)g=led(230)+tx(236,68,'long leg = +','start','#ffd27a')+tx(156,95,'short leg = −','start','#9ec1ff')+tx(66,118,'flat edge side = −');
- if(n===1)g=res(138,70,40,300)+tx(40,102,'leg')+tx(300,102,'leg')+tx(170,30,'either leg, both work');
- if(n>=2)g=led(196)+`<path d="M174 64c4-10 8 10 12 0c4-10 8 10 12 0" stroke="#ffd27a" stroke-width="3" fill="none"/>`+res(236,64,196,328);
- if(n===2)g+=tx(186,36,'twist tight here','middle','#ffd27a')+tx(150,104,'short leg stays free','middle','#9ec1ff');
- if(n===3)g+=ring(150,78,'#2a6bff')+ring(326,64,'#ff2a1f')+tx(150,112,'into blue − rail','middle','#9ec1ff')+tx(334,36,'TIP: touch the pin','end','#ff8a80');
- return`<svg viewBox="30 22 312 128" style="aspect-ratio:312/128" aria-hidden="true">${g}</svg>`}
-const tledCard=o=>`<div class="ends one"><figure>${tledSvg(o.n)}<figcaption><b>${esc(TLS[o.n].cap)}</b>Test LED, part ${o.n+1} of 4</figcaption></figure></div><p>${esc(TLS[o.n].txt)}</p>`;
-{const f=ITEMS.findIndex(o=>o.k==='test');const add=TLS.map((s,n)=>({k:'tled',id:'tled '+(n+1),n,st:ITEMS[f].st,sub:ITEMS[f].sub,z:{b:1,rail:'-',s:'t',c:20}}));ITEMS.splice(f,0,...add);ITEMS.forEach((o,i)=>o.i=i)}
+ {t:'put in the LED',a:'Long leg (+)',z:'Short leg (−)',txt:'Use a spare LED. The long leg is + and the short leg is −. If the legs were cut, the flat edge of the rim is on the short-leg side. Long leg in the hole shown, short leg in the blue − rail just above it.'},
+ {t:'330Ω resistor',a:'Resistor leg',z:'Other leg',txt:'A 330Ω resistor: bands orange, orange, brown, gold. It works either way round. One leg goes in the LED’s column, the other in the next column.'},
+ {t:'probe wire',a:'Probe wire, one end',txt:'Use a long jumper wire (15 to 20 cm). Push one end into the hole shown. Leave the other end free: in every test you push it into the hole the test shows. Lit LED means +5V, dark means 0V.'}];
+{const f=ITEMS.findIndex(o=>o.k==='test'),s=SPOT(1),ends=[[s.L,s.G],[s.R1,s.R2],[s.P]];
+ ITEMS.splice(f,0,...TLS.map((x,n)=>({k:'tled',id:'tled v2 '+(n+1),n,st:ITEMS[f].st,sub:ITEMS[f].sub,z:ends[n][0],ends:ends[n]})));
+ let b=1;ITEMS.forEach((o,i)=>{o.i=i;if(o.k==='test'&&!o.p.watch){o.move=o.z.b!==b?o.z.b:0;b=o.z.b}})}
+function tledCard(o){const x=TLS[o.n],cap=[x.a,x.z];return`<div class="ends ${o.ends.length===1?'one':''}">${o.ends.map((h,k)=>`<figure>${loupe(h)}<figcaption><b>${cap[k]} → ${hn(h)}</b>Test LED, board 1${h.rail?', top edge':''}</figcaption></figure>`).join('')}</div><p>${esc(x.txt)}</p>`}
 const items=()=>ITEMS,curI=()=>S.cur,setCur=i=>{S.cur=i;S.st=ITEMS[i].sub;S.fail=0};
 
 /* ============ 7. DRAWING ============ */
@@ -462,7 +457,7 @@ function tidyPath(o,a,z){const R=ROUTE[o.id];if(!R)return wirePath(a,z);const p=
  let d=`M${a.x} ${a.y}`;for(let i=1;i<p.length-1;i++){const [x,y]=p[i],u=p[i-1],w=p[i+1],l=Math.hypot(x-u[0],y-u[1]),m=Math.hypot(w[0]-x,w[1]-y),k=Math.min(6,l/2,m/2);d+=`L${x+(u[0]-x)/l*k} ${y+(u[1]-y)/l*k}Q${x} ${y} ${x+(w[0]-x)/m*k} ${y+(w[1]-y)/m*k}`}
  return d+`L${z.x} ${z.y}`}
 function wirePath(a,z){const dx=z.x-a.x,dy=z.y-a.y,l=Math.hypot(dx,dy)||1,k=Math.min(26,l*.16),m=(a.x+z.x)/2-dy/l*k,n=(a.y+z.y)/2+dx/l*k;return`M${a.x} ${a.y}Q${m} ${n} ${z.x} ${z.y}`}
-function drawItem(o,hot){if(o.k==='test')return hot?testSvg(o):'';if(o.k==='tled')return'';if(o.k==='place'){if(!hot)return'';const b=boxOf(o.ref);return`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}
+function drawItem(o,hot){if(o.k==='test')return hot?testSvg(o):'';if(o.k==='tled')return hot?spotSvg(1,o.n,null,false,o.n):'';if(o.k==='place'){if(!hot)return'';const b=boxOf(o.ref);return`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="none" stroke="#ff2a1f" stroke-width="3.5"/>`}
  const a=at(o.a),z=at(o.z),c=WC[color(o.net)];let g='';
  if(o.k==='wire'){const d=tidyPath(o,a,z);g=`<path d="${d}" fill="none" stroke="#fff" stroke-width="${hot?6.5:3.6}" stroke-linecap="round" stroke-linejoin="round" opacity="${hot?1:.8}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${hot?4:2.2}" stroke-linecap="round" stroke-linejoin="round"/>`}
  else{const mx=(a.x+z.x)/2,my=(a.y+z.y)/2,an=Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI,r=o.kind==='res',big=Math.hypot(z.x-a.x,z.y-a.y)>26;
@@ -514,8 +509,8 @@ function dip(r,{sel=0,L=null,flat=0}={}){const h=C[r],n=h.t.n,m=n/2,P=62,W=m*P+1
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const termName=(h,t)=>h.psu?(h.psu==='+'?'5V power supply, + lead':'5V power supply, − lead'):t?T[t].name:h.rail==='+'?'+5V rail':'GND rail';
 const refName=r=>C[r]?`${r} (${C[r].type})`:LED[r]?`LED ${LED[r].name}`:DISP[r]?`${r} (${DISP[r].w} display)`:`${r} (die ${r.slice(2)} button)`;
-function title(o){if(o.k==='test')return testTitle(o);if(o.k==='tled')return'Make the test LED: '+TLS[o.n].t;if(o.k==='place')return`Put in ${refName(o.ref)}`;if(o.kind==='diode')return`Put in ${o.val}, stripe at the top`;const s=`${termName(o.a,o.at)} to ${termName(o.z,o.zt)}`;return o.k==='part'?`${o.val}: ${s}`:s}
-function holes(o){if(o.k==='test')return testHoles(o);if(o.k==='tled')return`part ${o.n+1} of 4, off the board`;if(o.k==='place'){const r=o.ref;if(C[r])return`Board ${C[r].b}: pin 1 in e${C[r].c}, notch on the left`;if(LED[r])return`Board ${LED[r].b}: long leg ${T[r+'.A'].row}${T[r+'.A'].c}, short leg ${T[r+'.K'].row}${T[r+'.K'].c}`;if(DISP[r])return`Board 3: pin 1 in c${DISP[r].c}, pin 10 in g${DISP[r].c}`;return`Board 1: legs in e${BTN[r].c}, f${BTN[r].c}, e${BTN[r].c+2}, f${BTN[r].c+2}`}
+function title(o){if(o.k==='test')return testTitle(o);if(o.k==='tled')return'Test LED: '+TLS[o.n].t;if(o.k==='place')return`Put in ${refName(o.ref)}`;if(o.kind==='diode')return`Put in ${o.val}, stripe at the top`;const s=`${termName(o.a,o.at)} to ${termName(o.z,o.zt)}`;return o.k==='part'?`${o.val}: ${s}`:s}
+function holes(o){if(o.k==='test')return testHoles(o);if(o.k==='tled')return o.ends.map(h=>'B1 '+hn(h)).join(' → ');if(o.k==='place'){const r=o.ref;if(C[r])return`Board ${C[r].b}: pin 1 in e${C[r].c}, notch on the left`;if(LED[r])return`Board ${LED[r].b}: long leg ${T[r+'.A'].row}${T[r+'.A'].c}, short leg ${T[r+'.K'].row}${T[r+'.K'].c}`;if(DISP[r])return`Board 3: pin 1 in c${DISP[r].c}, pin 10 in g${DISP[r].c}`;return`Board 1: legs in e${BTN[r].c}, f${BTN[r].c}, e${BTN[r].c+2}, f${BTN[r].c+2}`}
  return(o.a.psu?'supply':shortHole(o.a))+' → '+shortHole(o.z)}
 function loupe(h,vw=170,vh=120,box){let{x,y}=box?{x:box.x+box.w/2,y:box.y+box.h/2}:at(h);const cx=Math.min(Math.max(x-vw/2,-6),800-vw),cy=psuStep()?-72:Math.max(y-vh/2+(box?0:h.s==='t'?24:-24),-24);return`<svg viewBox="${cx} ${cy} ${vw} ${vh}" ${mono} aria-hidden="true"><use href="#scene"/></svg>`}
 const placeTip=r=>C[r]?`Notch (or dot) on the left. Pin 1 is bottom left. Count along the bottom to pin ${C[r].t.n/2}, then back along the top from the right.`:LED[r]?'The long leg is +. The flat edge of the LED marks the short leg.':DISP[r]?'Decimal point at the bottom right. It must be common cathode, such as the 5161AS. Check your display’s datasheet: if its pins differ, follow the segment letters, not the pin numbers.':'Sits across the middle gap. The wires use diagonally opposite corners, so it works either way round.';
