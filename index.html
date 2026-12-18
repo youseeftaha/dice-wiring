@@ -307,7 +307,7 @@ const SUBDEF=[
   {t:'D38: red LOSE LED',refs:['D38'],test:'Red LOSE lights on a total of 2, 3 or 12, and on no other total. Unplug.'}],
  [{t:'U12: compares the dice',refs:['U12']},{t:'U11: OR gates',refs:['U11']},{t:'D39: yellow DOUBLE LED (and U14)',refs:['U14','D39'],test:STAGES[8].test}],
  [{t:'U10: spare inputs',refs:['U10']},{t:'U14: spare inputs',refs:['U14']},{t:'U15: spare inputs',refs:['U15'],test:STAGES[9].test}]];
-const OWN={R15:'SW1',C16:'SW1',R16:'SW2',C17:'SW2',R20:'CLK',C18:'CLK'};
+const OWN={R15:'SW1',C16:'SW1',R16:'SW2',C17:'SW2',R20:'CLK',C18:'CLK','U15-4>U13-5':'U3','U13-5>U3-7':'U3'};
 const SUBS=[];
 SUBDEF.forEach((l,ch)=>l.forEach(s=>SUBS.push(Object.assign(s,{ch,i:SUBS.length}))));
 {const refOf=t=>{if(!t||!T[t])return null;const r=T[t].ref;return r&&r.startsWith('pre')?r.slice(3):r};
